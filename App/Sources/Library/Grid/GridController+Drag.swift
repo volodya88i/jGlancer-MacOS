@@ -1,4 +1,5 @@
 import AppKit
+import JGDesign
 import JGModel
 
 /// Dragging tiles (docs/FEATURES.md §7): onto a sidebar folder moves the files (⌥ copies); outside the app only
@@ -31,7 +32,7 @@ extension GridController: NSDraggingSource {
     }
 
     /// Points the mouse must move before a click becomes a drag.
-    static let dragThreshold: CGFloat = 4
+    static let dragThreshold = JGMetrics.dragStartDistance
 
     private func beginDrag(with event: NSEvent) {
         // A folded image sequence drags all its frames (D-84).

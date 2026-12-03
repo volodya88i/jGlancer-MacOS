@@ -917,6 +917,28 @@
         }
       }
     },
+    "Can't export the file" : {
+      "comment" : "Toast: the file dragged out of the player could not be written",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не удалось экспортировать файл"
+          }
+        }
+      }
+    },
+    "Can't export the segment" : {
+      "comment" : "Toast: the segment dragged out of the player could not be written",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не удалось экспортировать отрезок"
+          }
+        }
+      }
+    },
     "Can't open this photo." : {
       "comment" : "Viewer state for a corrupt or unsupported image",
       "localizations" : {

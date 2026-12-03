@@ -27,6 +27,12 @@ enum AppPaths {
         libraryDatabase.deletingLastPathComponent().appendingPathComponent("Edited Segments", isDirectory: true)
     }
 
+    /// Segments dragged out of the players (D-132): kept, because apps such as DaVinci Resolve use a dropped file
+    /// where it lies. `~/Library/Application Support/<name>/Dragged Segments`
+    static var draggedSegments: URL {
+        libraryDatabase.deletingLastPathComponent().appendingPathComponent("Dragged Segments", isDirectory: true)
+    }
+
     /// The stem splitter's models (D-97): `~/Library/Application Support/<name>/Models`.
     static var stemModels: URL {
         libraryDatabase.deletingLastPathComponent().appendingPathComponent("Models", isDirectory: true)

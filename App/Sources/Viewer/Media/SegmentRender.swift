@@ -3,12 +3,15 @@ import JGPlayback
 import UniformTypeIdentifiers
 
 /// One export of a segment into a private temporary folder, started at once and shared by whoever needs the file
-/// (D-74): a drag (as a file or a promise), Save As, Edit In. The temporary folder is left to macOS to clear.
+/// (D-74): a drag (through its kept copy, D-132), Save As, Edit In. The temporary folder is left to macOS to clear.
 final class SegmentRender: @unchecked Sendable {
     let request: SegmentExportRequest
     /// The file's name, "Name (1m02.0s–1m15.4s).ext".
     let name: String
     private let task: Task<URL, Error>
+    private let lock = NSLock()
+    /// The copy drags carry, once made (`keptCopy`); guarded by `lock`.
+    private var kept: URL?
 
     init(request: SegmentExportRequest) {
         self.request = request
@@ -34,16 +37,40 @@ final class SegmentRender: @unchecked Sendable {
         try await task.value
     }
 
-    /// Waits for the file on this thread (pasteboard requests are answered synchronously); nil on failure or after
-    /// `timeout` seconds.
-    func fileNow(timeout: Double) -> URL? {
-        let result = RenderResult()
-        let done = DispatchSemaphore(value: 0)
-        Task.detached { [task] in
-            result.url = try? await task.value
-            done.signal()
+    /// The copy a drag carries (D-132): apps such as DaVinci Resolve use a dropped file where it lies, so it stays,
+    /// in `folder` ▸ a folder of its own named by the time ("2026-12-03 14-05-33"), and keeps its name wherever it is
+    /// dropped. Made once per render, and again if it has gone (deleted in Finder).
+    func keptCopy(in folder: URL) async throws -> URL {
+        let file = try await file()
+        let files = FileManager.default
+        if let kept = lock.withLock({ kept }), files.fileExists(atPath: kept.path) {
+            return kept
         }
-        return done.wait(timeout: .now() + timeout) == .success ? result.url : nil
+        let place = Self.vacantFolder(folder.appendingPathComponent(Self.folderName(for: Date()), isDirectory: true))
+        try files.createDirectory(at: place, withIntermediateDirectories: true)
+        let copy = place.appendingPathComponent(name)
+        // A clone on the same APFS volume: no room taken until one of the two changes.
+        try files.copyItem(at: file, to: copy)
+        lock.withLock { kept = copy }
+        return copy
+    }
+
+    private static func folderName(for date: Date) -> String {
+        let formatter = DateFormatter()
+        formatter.locale = Locale(identifier: "en_US_POSIX")
+        formatter.dateFormat = "yyyy-MM-dd HH-mm-ss"
+        return formatter.string(from: date)
+    }
+
+    /// `url`, or "Name 2", "Name 3"… next to it when it exists.
+    private static func vacantFolder(_ url: URL) -> URL {
+        var candidate = url
+        var number = 2
+        while FileManager.default.fileExists(atPath: candidate.path) {
+            candidate = url.deletingLastPathComponent().appendingPathComponent("\(url.lastPathComponent) \(number)", isDirectory: true)
+            number += 1
+        }
+        return candidate
     }
 
     /// A copy at `url`, or at "Name 2.ext"… when something is there already (nothing is replaced).
@@ -54,11 +81,6 @@ final class SegmentRender: @unchecked Sendable {
         try FileManager.default.copyItem(at: file, to: target)
         return target
     }
-}
-
-/// The rendered file, handed from the waiting task to the waiting thread (the semaphore orders the two).
-private final class RenderResult: @unchecked Sendable {
-    var url: URL?
 }
 
 /// Save As… and Edit In for a segment (D-74).

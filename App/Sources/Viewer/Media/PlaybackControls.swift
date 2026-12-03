@@ -99,8 +99,12 @@ struct SegmentControls: View {
                 }
             }
             // Always there (D-107): without a segment it saves the whole file.
-            SegmentExportButton(request: model.segment == nil ? model.wholeExport : model.segmentExport, isWhole: model.segment == nil)
-                .frame(width: JGMetrics.controlHeight, height: JGMetrics.controlHeight)
+            SegmentExportButton(
+                request: model.segment == nil ? model.wholeExport : model.segmentExport,
+                isWhole: model.segment == nil,
+                showMessage: model.showMessage
+            )
+            .frame(width: JGMetrics.controlHeight, height: JGMetrics.controlHeight)
             ViewerIconButton(
                 symbol: "timeline.selection",
                 label: Text("Select a Segment", comment: "Player: mode for choosing a part of the file to export"),

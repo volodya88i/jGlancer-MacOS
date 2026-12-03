@@ -56,7 +56,7 @@ import JGSettings
 /// - `-JGAddingCheck <folder>` (`-JGAddingSnapshot <png>`): adds a folder and logs its first scan's progress.
 /// - `-JGSequenceCheck <snapshot.png>`: unfolds the first image sequence, snapshots, folds it back (logged).
 /// - `-JGReflowCheck YES`: a tile-size change mid-glide and the anchor tile, logged (`ReflowCheck`).
-/// - `-JGSegmentCheck <folder>` with `-JGOpen`: segment selection, zoom and export in the open player (`SegmentCheck`).
+/// - `-JGSegmentCheck <folder>` with `-JGOpen`: segment selection, zoom, export and the drag's file in the open player (`SegmentCheck`).
 /// - `-JGSwipeCheck <folder>` (`-JGSwipeInput drag|trackpad`): a synthetic swipe in the open viewer, snapshotted.
 /// - `-JGFlagCheck YES` (with `-JGSelect N`): flags by ⌃1, the star filter, undo; logged. Test libraries only.
 /// - `-JGBatchRenameCheck <snapshot.png>` (with `-JGSelect N`): batch rename and undo; logged. Test copies only.

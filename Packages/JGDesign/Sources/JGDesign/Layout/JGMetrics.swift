@@ -155,6 +155,10 @@ public enum JGMetrics {
     public static let segmentEdgeReach: CGFloat = 6
     /// How much the timeline outside a segment is dimmed (background color over it at this opacity).
     public static let segmentOutsideOpacity: Double = 0.65
+    /// How far a pressed pointer moves before the press becomes a drag (tiles, the players' export button).
+    public static let dragStartDistance: CGFloat = 4
+    /// How long the export button waits for its file before it shows a spinner (D-132).
+    public static let exportBusyDelay: Double = 0.2
     /// Zooming and scrolling a scrubber: points per wheel line, and zoom per point scrolled (e^(points × this)).
     public static let wheelLinePoints: CGFloat = 10
     public static let zoomPerPoint: Double = 0.01

@@ -5,7 +5,8 @@ import JGPlayback
 
 /// `-JGSegmentCheck <folder>` with `-JGOpen <video or song>`: turns on segment selection, zooms the scrubber with a
 /// synthetic ⌘-wheel event, snapshots `segment.png`, saves the segment into the folder as the export button would,
-/// and logs the segment, the finer peaks (audio) and the saved file.
+/// checks what its drag carries (kept in the folder too), and logs the segment, the finer peaks (audio), the saved
+/// file and the drag's pasteboard.
 @MainActor
 enum SegmentCheck {
     static func run(appModel: AppModel, window: NSWindow?, folder: URL) async {
@@ -52,6 +53,39 @@ enum SegmentCheck {
         } catch {
             log("export failed: \(error)")
         }
+        await checkDrag(request, folder: folder)
+    }
+
+    /// What the export button's drag carries (D-132): the kept copy is there before the drag starts, the pasteboard
+    /// holds its plain file URL and no promise, and a copy that has gone (dropped on a library folder) is made again.
+    private static func checkDrag(_ request: SegmentExportRequest, folder: URL) async {
+        let render = SegmentRender(request: request)
+        let kept = folder.appendingPathComponent("Dragged Segments", isDirectory: true)
+        do {
+            let file = try await render.keptCopy(in: kept)
+            log("drag file: \(file.lastPathComponent) in \(file.deletingLastPathComponent().lastPathComponent), exists \(exists(file))")
+            let pasteboard = NSPasteboard(name: NSPasteboard.Name("jGlancer.segmentDragCheck.\(UUID().uuidString)"))
+            defer { pasteboard.releaseGlobally() }
+            pasteboard.clearContents()
+            pasteboard.writeObjects([SegmentDragView.pasteboardWriter(for: file)])
+            let types = pasteboard.types?.map(\.rawValue) ?? []
+            let urls = pasteboard.readObjects(forClasses: [NSURL.self], options: [.urlReadingFileURLsOnly: true]) as? [URL] ?? []
+            let names = pasteboard.propertyList(forType: NSPasteboard.PasteboardType("NSFilenamesPboardType")) as? [String] ?? []
+            log("drag pasteboard: \(types.joined(separator: ", "))")
+            let promise = types.contains { $0.localizedCaseInsensitiveContains("promise") }
+            let namedFiles = names.map { exists(URL(fileURLWithPath: $0)) }
+            log("drag reads: \(urls.count) file URL(s) \(urls.map(exists)), \(names.count) filename(s) \(namedFiles), promise \(promise)")
+            let moved = folder.appendingPathComponent("moved-\(file.lastPathComponent)")
+            try FileManager.default.moveItem(at: file, to: moved)
+            let again = try await render.keptCopy(in: kept)
+            log("after the copy moved away: new copy \(again != file), exists \(exists(again))")
+        } catch {
+            log("drag file failed: \(error)")
+        }
+    }
+
+    private static func exists(_ url: URL) -> Bool {
+        FileManager.default.fileExists(atPath: url.path)
     }
 
     /// A one-second segment from the playhead, played: it should stop at the end bracket.

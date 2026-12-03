@@ -4,6 +4,14 @@ One short entry per published build of the macOS app. Versions are `major.minor.
 the patch number goes up by one for the next one; the minor number goes up for larger releases. The Windows version
 keeps its own changelog in its repository.
 
+## 0.6.5 — 2026-12-03
+Segments dragged out of the player now drop into DaVinci Resolve.
+
+**Fixed**
+- Dragging a segment (or the whole file) out of the player now works in DaVinci Resolve and other apps that take
+  only real files. The drag starts once the file is ready, and the file is kept in Application Support ▸ Dragged
+  Segments, so a project that uses it does not lose it.
+
 ## 0.6.4 — 2026-11-26
 Split a song into just the vocals and the instrumental (a backing track), at standard or high quality.
 
