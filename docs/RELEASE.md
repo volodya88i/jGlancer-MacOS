@@ -30,8 +30,8 @@ v1 ships outside the Mac App Store: Developer ID signature, hardened runtime, no
 - **Hardened runtime** in every Release build (`OTHER_CODE_SIGN_FLAGS: --options=runtime`); no extra entitlements
   are needed (no JIT, no sandbox, no Apple Events).
 - **Stripped binary**, symbols in the dSYM: the app is about 11 MB (Apple Silicon and Intel); the DMG about 5 MB.
-- **Network**: no telemetry or remote fonts. Only the daily update check (off in Settings) and a stem model when the
-  user presses Download.
+- **Network**: no telemetry or remote fonts. Only the daily update check (off in Settings), a stem model when the
+  user presses Download, and song texts from lrclib.net while Song Text is on (asked first; D-133).
 
 ## Crash safety (D-66)
 - `library.sqlite` (albums, flags, the index) is copied once a day to `library-backup.sqlite` next to it

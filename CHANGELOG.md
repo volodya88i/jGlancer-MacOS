@@ -4,7 +4,8 @@ One short entry per published build of the macOS app. Versions are `major.minor.
 the patch number goes up by one for the next one; the minor number goes up for larger releases. The Windows version
 keeps its own changelog in its repository.
 
-## 0.7.0 — in progress
+## 0.7.0 — 2026-12-13
+A new look, the song's text beside the cover, a live backdrop behind songs, Convert…, Live Text and a column view.
 
 **New**
 - A folder that contains library folders can be added: they become part of it, keeping flags and albums.
