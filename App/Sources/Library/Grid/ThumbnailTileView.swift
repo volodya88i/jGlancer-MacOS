@@ -32,7 +32,7 @@ final class ThumbnailTileView: NSView {
     var image: CGImage? {
         didSet {
             if image !== oldValue {
-                imageLayer.contents = image; needsLayout = true; updateTextAndGlyph()
+                imageLayer.contents = scrub?.frame ?? image; needsLayout = true; updateTextAndGlyph()
             }
         }
     }
@@ -62,7 +62,7 @@ final class ThumbnailTileView: NSView {
         }
     }
 
-    private var isHovered = false {
+    var isHovered = false {
         didSet {
             if isHovered != oldValue {
                 updateColors()
@@ -80,20 +80,11 @@ final class ThumbnailTileView: NSView {
     ]
 
     /// The hover outline and wash fade in and out (docs/DESIGN.md §9) from what is drawn now.
-    private func fadeHover() {
-        for (layer, keyPath) in [(backgroundLayer, "backgroundColor"), (borderLayer, "borderColor"), (borderLayer, "borderWidth")] {
-            let fade = CABasicAnimation(keyPath: keyPath)
-            fade.duration = JGMetrics.fadeDuration
-            fade.timingFunction = CAMediaTimingFunction(name: .easeOut)
-            layer.add(fade, forKey: keyPath)
-        }
-    }
-
-    private let backgroundLayer = CALayer()
+    let backgroundLayer = CALayer()
     let imageLayer = CALayer()
     private let glyphLayer = CALayer()
-    private let borderLayer = CALayer()
-    private let badgeLayer = CATextLayer()
+    let borderLayer = CALayer()
+    let badgeLayer = CATextLayer()
     private let captionLayer = CATextLayer()
     private let crosshairLayer = CAShapeLayer()
     /// The flag: a star on a dense badge, so every color reads over any thumbnail (`JGMetrics.flagBadgeOpacity`).
@@ -105,14 +96,24 @@ final class ThumbnailTileView: NSView {
     let sequenceCount = CATextLayer()
     /// › while folded, ‹ while unfolded (W-86).
     let sequenceArrow = CALayer()
-    private var trackingArea: NSTrackingArea?
+    var trackingArea: NSTrackingArea?
+    /// Scrubbing a video by hovering its tile (WIN-093): the frame, its place and time in place of the thumbnail and
+    /// the duration, with a bar along the picture's bottom (`ThumbnailTileView+Scrub`).
+    var scrub: TileScrub? {
+        didSet { applyScrub() }
+    }
+
+    /// Hears the pointer's place across a video's picture (0…1) while it is over the tile, nil when it leaves.
+    var onPointer: ((Double?) -> Void)?
+    let scrubTrack = CALayer()
+    let scrubFill = CALayer()
 
     override init(frame: NSRect) {
         super.init(frame: frame)
         wantsLayer = true
         layerContentsRedrawPolicy = .never
         for layer in [backgroundLayer, imageLayer, glyphLayer, borderLayer] {
-            layer.cornerRadius = JGMetrics.radiusSmall
+            layer.cornerRadius = JGMetrics.radiusMedium
             layer.cornerCurve = .continuous
         }
         imageLayer.masksToBounds = true
@@ -121,12 +122,12 @@ final class ThumbnailTileView: NSView {
         badgeLayer.font = NSFont.monospacedDigitSystemFont(ofSize: JGTextStyle.mono.size, weight: .medium)
         badgeLayer.fontSize = JGTextStyle.mono.size
         badgeLayer.alignmentMode = .center
-        badgeLayer.cornerRadius = JGMetrics.radiusSmall / 2
+        badgeLayer.cornerRadius = JGMetrics.radiusSmall
         captionLayer.font = NSFont.systemFont(ofSize: JGTextStyle.body.size)
         captionLayer.fontSize = JGTextStyle.body.size
         captionLayer.truncationMode = .middle
         captionLayer.alignmentMode = .center
-        flagLayer.cornerRadius = JGMetrics.radiusSmall / 2
+        flagLayer.cornerRadius = JGMetrics.radiusSmall
         flagLayer.contentsGravity = .center
         crosshairLayer.lineWidth = JGMetrics.outlineWidth
         crosshairLayer.fillColor = nil
@@ -135,6 +136,8 @@ final class ThumbnailTileView: NSView {
             imageLayer,
             glyphLayer,
             borderLayer,
+            // Above the selection edge (WIN-096).
+            scrubTrack,
             badgeLayer,
             flagLayer,
             captionLayer,
@@ -144,6 +147,7 @@ final class ThumbnailTileView: NSView {
             self.layer?.addSublayer(layer)
         }
         setUpSequenceLayers()
+        setUpScrubLayers()
         setAccessibilityElement(true)
         setAccessibilityRole(.image)
         updateColors()
@@ -190,6 +194,7 @@ final class ThumbnailTileView: NSView {
         flagLayer.frame = CGRect(
             x: imageLayer.frame.maxX - inset - flagSide, y: imageLayer.frame.minY + inset, width: flagSide, height: flagSide
         )
+        layoutScrub(in: square)
         crosshairLayer.frame = square
         crosshairLayer.path = Self.crosshairs(around: square)
         captionLayer.isHidden = !content.showsCaption
@@ -225,6 +230,9 @@ final class ThumbnailTileView: NSView {
             borderLayer.borderColor = (isSelected ? JGColor.accent : JGColor.lineStrong).nsColor.cgColor
             badgeLayer.backgroundColor = JGColor.overlayScrim.nsColor.cgColor
             badgeLayer.foregroundColor = JGColor.textPrimary.nsColor.cgColor
+            // The scrub bar in the badge's colors (WIN-096).
+            scrubTrack.backgroundColor = JGColor.overlayScrim.nsColor.cgColor
+            scrubFill.backgroundColor = JGColor.textPrimary.nsColor.cgColor
             flagLayer.backgroundColor = JGColor.bgBase.nsColor.withAlphaComponent(JGMetrics.flagBadgeOpacity).cgColor
             captionLayer.foregroundColor = (isSelected ? JGColor.textPrimary : JGColor.textSecondary).nsColor.cgColor
             crosshairLayer.strokeColor = JGColor.accent.nsColor.cgColor
@@ -232,9 +240,10 @@ final class ThumbnailTileView: NSView {
         }
     }
 
-    private func updateTextAndGlyph() {
-        badgeLayer.string = content.duration
-        badgeLayer.isHidden = content.duration == nil
+    func updateTextAndGlyph() {
+        let badge = scrub?.time ?? content.duration
+        badgeLayer.string = badge
+        badgeLayer.isHidden = badge == nil
         captionLayer.string = content.name
         flagLayer.isHidden = content.flag == .none
         if content.flag != .none {
@@ -262,31 +271,12 @@ final class ThumbnailTileView: NSView {
         needsLayout = true
     }
 
-    // MARK: Hover
-
-    override func updateTrackingAreas() {
-        super.updateTrackingAreas()
-        if let trackingArea {
-            removeTrackingArea(trackingArea)
-        }
-        let area = NSTrackingArea(rect: bounds, options: [.mouseEnteredAndExited, .activeInKeyWindow, .inVisibleRect], owner: self)
-        addTrackingArea(area)
-        trackingArea = area
-    }
-
-    override func mouseEntered(with _: NSEvent) {
-        isHovered = true
-    }
-
-    override func mouseExited(with _: NSEvent) {
-        isHovered = false
-    }
-
     func resetForReuse() {
         image = nil
         isLoading = true
         isSelected = false
         isHovered = false
+        scrub = nil
         // A tile going back to the pool shows nothing of the last one's hover.
         backgroundLayer.removeAllAnimations()
         borderLayer.removeAllAnimations()

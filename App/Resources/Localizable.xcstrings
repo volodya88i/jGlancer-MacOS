@@ -78,6 +78,17 @@
         }
       }
     },
+    "%@ left" : {
+      "comment" : "Convert progress: time left for the file",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "осталось %@"
+          }
+        }
+      }
+    },
     "%@ m" : {
       "comment" : "Altitude in meters",
       "localizations" : {
@@ -133,6 +144,17 @@
         }
       }
     },
+    "%lld ch" : {
+      "comment" : "Export Audio: a track's number of channels",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld кан."
+          }
+        }
+      }
+    },
     "%lld channels" : {
       "comment" : "Audio channels",
       "localizations" : {
@@ -151,6 +173,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Копий: %1$lld · %2$@"
+          }
+        }
+      }
+    },
+    "%lld files" : {
+      "comment" : "Convert: how many files a section covers",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Файлов: %lld"
           }
         }
       }
@@ -252,6 +285,17 @@
         }
       }
     },
+    "%lld more waiting" : {
+      "comment" : "Convert progress: files queued",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ещё в очереди: %lld"
+          }
+        }
+      }
+    },
     "%lld of %lld" : {
       "comment" : "Settings: formats that already open in the app",
       "localizations" : {
@@ -276,6 +320,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Выбрано %1$lld из %2$lld"
+          }
+        }
+      }
+    },
+    "%lld px longest side" : {
+      "comment" : "Convert: a photo size",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld пикс. по длинной стороне"
           }
         }
       }
@@ -452,6 +507,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "На полутон ниже"
+          }
+        }
+      }
+    },
+    "AAC, small files; a lossless track stays lossless (Apple Lossless)." : {
+      "comment" : "Export Audio: what M4A gives",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AAC, небольшие файлы; дорожка без потерь так и остаётся без потерь (Apple Lossless)."
           }
         }
       }
@@ -643,6 +709,17 @@
         }
       }
     },
+    "An instrumental, no words" : {
+      "comment" : "Song text: the song has no words",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Инструментал, без слов"
+          }
+        }
+      }
+    },
     "Analyzing…" : {
       "comment" : "Key and tempo panel: the song is being analyzed",
       "localizations" : {
@@ -687,6 +764,17 @@
         }
       }
     },
+    "Apple Lossless in M4A files, with titles, artists and the cover." : {
+      "comment" : "Convert: ALAC",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Lossless в файлах M4A, с названиями, исполнителями и обложкой."
+          }
+        }
+      }
+    },
     "Applies the next time jGlancer opens." : {
       "comment" : "Settings: language change note",
       "localizations" : {
@@ -705,6 +793,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Эти программы идут первыми в «Открыть в программе». Отмеченная звёздочкой открывается по ⌘⌥E."
+          }
+        }
+      }
+    },
+    "as Columns" : {
+      "comment" : "View menu: folders and files in Finder-style columns",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Колонками"
           }
         }
       }
@@ -785,6 +884,17 @@
         }
       }
     },
+    "Audio Tracks" : {
+      "comment" : "Export Audio: the list of the video's sound tracks",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Аудиодорожки"
+          }
+        }
+      }
+    },
     "Automatic" : {
       "comment" : "Settings: filmstrip appears near the bottom edge",
       "localizations" : {
@@ -814,6 +924,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Красота"
+          }
+        }
+      }
+    },
+    "Beside the Originals" : {
+      "comment" : "Convert: back to the originals' folders",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Рядом с оригиналами"
           }
         }
       }
@@ -957,6 +1078,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Не удаётся воспроизвести файл."
+          }
+        }
+      }
+    },
+    "Can't read this photo" : {
+      "comment" : "Toast after Copy Text",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не удаётся прочитать это фото"
           }
         }
       }
@@ -1179,6 +1311,147 @@
         }
       }
     },
+    "Convert" : {
+      "comment" : "Convert window: starts converting",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Конвертировать"
+          }
+        }
+      }
+    },
+    "Convert %lld Files" : {
+      "comment" : "Convert window title for several files",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Конвертировать файлы: %lld"
+          }
+        }
+      }
+    },
+    "Convert “%@”" : {
+      "comment" : "Convert window title; the argument is the file",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Конвертировать «%@»"
+          }
+        }
+      }
+    },
+    "Converted files: %lld" : {
+      "comment" : "Toast after Convert of several files",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Конвертировано файлов: %lld"
+          }
+        }
+      }
+    },
+    "Converted to “%@”" : {
+      "comment" : "Toast after Convert; the argument is the new file",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Конвертировано: «%@»"
+          }
+        }
+      }
+    },
+    "Converting stopped" : {
+      "comment" : "Toast after Convert was stopped",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Конвертирование остановлено"
+          }
+        }
+      }
+    },
+    "Converting “%@”…" : {
+      "comment" : "Convert progress card; the argument is the file",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Конвертирование «%@»…"
+          }
+        }
+      }
+    },
+    "Convert…" : {
+      "comment" : "Action: photos, videos and songs into other formats",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Конвертировать…"
+          }
+        }
+      }
+    },
+    "Copied %lld lines of text" : {
+      "comment" : "Toast after Copy Text",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Copied %lld line of text"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Copied %lld lines of text"
+                }
+              }
+            }
+          }
+        },
+        "ru" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Скопирована %lld строка текста"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Скопировано %lld строки текста"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Скопировано %lld строк текста"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Скопировано %lld строки текста"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "Copied: %lld" : {
       "comment" : "Toast after copying files",
       "localizations" : {
@@ -1234,6 +1507,17 @@
         }
       }
     },
+    "Copy Text" : {
+      "comment" : "Action: copies the text in the photo",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Скопировать текст"
+          }
+        }
+      }
+    },
     "Copy to…" : {
       "comment" : "Action",
       "localizations" : {
@@ -1267,6 +1551,39 @@
         }
       }
     },
+    "Couldn't convert “%@”" : {
+      "comment" : "Toast: the only file failed",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не удалось конвертировать «%@»"
+          }
+        }
+      }
+    },
+    "Couldn't convert: %lld" : {
+      "comment" : "Toast after Convert: files that failed",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не удалось конвертировать: %lld"
+          }
+        }
+      }
+    },
+    "Couldn't export the audio of “%@”" : {
+      "comment" : "Toast: Export Audio failed; the argument is the video",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не удалось экспортировать звук из «%@»"
+          }
+        }
+      }
+    },
     "Couldn't find the tempo or key of this file." : {
       "comment" : "Key and tempo panel: nothing found",
       "localizations" : {
@@ -1274,6 +1591,51 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Не удалось определить темп и тональность этого файла."
+          }
+        }
+      }
+    },
+    "Couldn't read “%@”" : {
+      "comment" : "Status bar: a library folder its scan could not open",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не удалось прочитать «%@»"
+          }
+        }
+      }
+    },
+    "Couldn't read “%@” and %lld more in “%@”" : {
+      "comment" : "Status bar: folders a scan left out; a folder's place, how many more, the library folder",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn't read “%1$@” and %2$lld more in “%3$@”"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не удалось прочитать «%1$@» и ещё %2$lld в «%3$@»"
+          }
+        }
+      }
+    },
+    "Couldn't read “%@” in “%@”" : {
+      "comment" : "Status bar: a folder a scan left out, then its library folder",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn't read “%1$@” in “%2$@”"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не удалось прочитать «%1$@» в «%2$@»"
           }
         }
       }
@@ -1573,6 +1935,17 @@
         }
       }
     },
+    "Each file beside its original" : {
+      "comment" : "Convert: each new file goes in its original's folder",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Каждый файл рядом со своим оригиналом"
+          }
+        }
+      }
+    },
     "Edit" : {
       "comment" : "Edit In ▸ Other…: the panel's button",
       "localizations" : {
@@ -1704,6 +2077,39 @@
         }
       }
     },
+    "Export" : {
+      "comment" : "Export Audio: starts saving the files",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Экспортировать"
+          }
+        }
+      }
+    },
+    "Export Audio from “%@”" : {
+      "comment" : "Export Audio window title; the argument is the video's file name",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Экспорт звука из «%@»"
+          }
+        }
+      }
+    },
+    "Export Audio…" : {
+      "comment" : "Action: saves a video's sound tracks as audio files",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Экспортировать звук…"
+          }
+        }
+      }
+    },
     "Export to Folder…" : {
       "comment" : "Album menu: copies the album's files to a folder",
       "localizations" : {
@@ -1711,6 +2117,39 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Экспортировать в папку…"
+          }
+        }
+      }
+    },
+    "Exported audio tracks: %lld" : {
+      "comment" : "Toast after Export Audio of several tracks",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сохранено аудиодорожек: %lld"
+          }
+        }
+      }
+    },
+    "Exported “%@”" : {
+      "comment" : "Toast after Export Audio; the argument is the new file",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сохранено: «%@»"
+          }
+        }
+      }
+    },
+    "Exporting the audio of “%@”…" : {
+      "comment" : "Toast while Export Audio runs; the argument is the video's file name",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Экспорт звука из «%@»…"
           }
         }
       }
@@ -1979,6 +2418,17 @@
       },
       "comment" : "Sidebar section label; shown in capitals"
     },
+    "Format" : {
+      "comment" : "Export Audio: the file format",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Формат"
+          }
+        }
+      }
+    },
     "Frame" : {
       "comment" : "Preview of an image sequence: the frame timeline",
       "localizations" : {
@@ -2003,6 +2453,17 @@
     },
     "Frame Rate" : {
       "comment" : "Get Info label",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Частота кадров"
+          }
+        }
+      }
+    },
+    "Frame rate" : {
+      "comment" : "Settings: how often the live backdrop draws",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -2111,6 +2572,17 @@
         }
       }
     },
+    "Half the size of JPEG; keeps the date taken and the camera details." : {
+      "comment" : "Convert: HEIC",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вдвое меньше JPEG; сохраняет дату съёмки и данные камеры."
+          }
+        }
+      }
+    },
     "Hidden: %@" : {
       "comment" : "Settings → Library: a subfolder hidden from the library; its path",
       "localizations" : {
@@ -2183,6 +2655,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Скрыть карту размеров (⌥⌘T)"
+          }
+        }
+      }
+    },
+    "High" : {
+      "comment" : "Convert: quality",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Высокое"
           }
         }
       }
@@ -2384,6 +2867,17 @@
         }
       }
     },
+    "Keeps the date taken and the camera details; transparency becomes white." : {
+      "comment" : "Convert: JPEG",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сохраняет дату съёмки и данные камеры; прозрачность становится белой."
+          }
+        }
+      }
+    },
     "Key" : {
       "comment" : "Key and tempo panel: the song's key",
       "localizations" : {
@@ -2516,6 +3010,17 @@
         }
       }
     },
+    "Live backdrop behind songs" : {
+      "comment" : "Settings: waves in the cover's colors behind the audio player",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Живой фон за песнями"
+          }
+        }
+      }
+    },
     "Location" : {
       "comment" : "Get Info label: GPS coordinates",
       "localizations" : {
@@ -2549,6 +3054,50 @@
         }
       }
     },
+    "Look for song texts on lrclib.net" : {
+      "comment" : "Settings: song texts may be looked up online",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Искать тексты песен на lrclib.net"
+          }
+        }
+      }
+    },
+    "Look for song texts on lrclib.net?" : {
+      "comment" : "Song text: the question before asking the site",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Искать тексты песен на lrclib.net?"
+          }
+        }
+      }
+    },
+    "Look Online" : {
+      "comment" : "Song text: allows asking lrclib.net",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Искать в сети"
+          }
+        }
+      }
+    },
+    "Looking for the text…" : {
+      "comment" : "Song text: the search is running",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Поиск текста…"
+          }
+        }
+      }
+    },
     "Loop" : {
       "comment" : "Player: repeat the current file",
       "localizations" : {
@@ -2556,6 +3105,72 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Повтор"
+          }
+        }
+      }
+    },
+    "Lossless, about half the size of WAV." : {
+      "comment" : "Export Audio: what FLAC gives",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Без потерь, примерно вдвое меньше WAV."
+          }
+        }
+      }
+    },
+    "Lossless, about half the size of WAV; titles and artists are kept." : {
+      "comment" : "Convert: FLAC",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Без потерь, примерно вдвое меньше WAV; названия и исполнители сохраняются."
+          }
+        }
+      }
+    },
+    "Lossless, keeps transparency; without the camera details." : {
+      "comment" : "Convert: PNG",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Без потерь, сохраняет прозрачность; без данных камеры."
+          }
+        }
+      }
+    },
+    "Lossless; keeps the date taken and the camera details." : {
+      "comment" : "Convert: TIFF",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Без потерь; сохраняет дату съёмки и данные камеры."
+          }
+        }
+      }
+    },
+    "lrclib.net could not be reached." : {
+      "comment" : "Song text: the site did not answer",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не удалось связаться с lrclib.net."
+          }
+        }
+      }
+    },
+    "M4A files: small, with titles, artists and the cover." : {
+      "comment" : "Convert: AAC",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Файлы M4A: небольшие, с названиями, исполнителями и обложкой."
           }
         }
       }
@@ -2578,6 +3193,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Эти клавиши уже заняты macOS или приложением."
+          }
+        }
+      }
+    },
+    "Medium" : {
+      "comment" : "Convert: quality",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Среднее"
           }
         }
       }
@@ -2736,6 +3362,17 @@
         }
       }
     },
+    "MP4 with the first sound track; subtitles are left out. The Mac's video encoder does the work." : {
+      "comment" : "Convert: what H.264 and HEVC give",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MP4 с первой звуковой дорожкой, без субтитров. Кодирует видеокодер Mac."
+          }
+        }
+      }
+    },
     "Mute" : {
       "comment" : "Player",
       "localizations" : {
@@ -2846,6 +3483,17 @@
         }
       }
     },
+    "Next to the Video" : {
+      "comment" : "Export Audio: back to the video's folder",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Рядом с видео"
+          }
+        }
+      }
+    },
     "No **copies**." : {
       "comment" : "Find Duplicates: nothing found; ** marks the accent word",
       "localizations" : {
@@ -2853,6 +3501,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Копий **нет**."
+          }
+        }
+      }
+    },
+    "No access to these folders. Give access in Finder (Get Info ▸ Sharing & Permissions); they are read again at the next launch." : {
+      "comment" : "Status bar tooltip under the folders a scan left out",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нет доступа к этим папкам. Дайте доступ в Finder (Свойства ▸ Общий доступ и права доступа); при следующем запуске они будут прочитаны снова."
           }
         }
       }
@@ -2890,6 +3549,28 @@
         }
       }
     },
+    "No text for this song" : {
+      "comment" : "Song text: nothing found",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Для этой песни нет текста"
+          }
+        }
+      }
+    },
+    "No text found in this photo" : {
+      "comment" : "Toast after Copy Text",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "На этом фото не найден текст"
+          }
+        }
+      }
+    },
     "No two files have the same contents." : {
       "comment" : "Find Duplicates: nothing found",
       "localizations" : {
@@ -2908,6 +3589,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Не установлена"
+          }
+        }
+      }
+    },
+    "Not Now" : {
+      "comment" : "Song text: does not ask lrclib.net",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не сейчас"
+          }
+        }
+      }
+    },
+    "Not synced" : {
+      "comment" : "Song text credit: lines without timing",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Без синхронизации"
           }
         }
       }
@@ -2989,6 +3692,17 @@
         }
       }
     },
+    "Only the title, artist, album and length of the song playing are sent. Settings → Playback can change this." : {
+      "comment" : "Song text: what asking lrclib.net sends",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Отправляются только название, исполнитель, альбом и длительность играющей песни. Это можно изменить в Настройках → Воспроизведение."
+          }
+        }
+      }
+    },
     "Open" : {
       "comment" : "Action: open the file",
       "localizations" : {
@@ -3062,6 +3776,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Оранжевый"
+          }
+        }
+      }
+    },
+    "Original" : {
+      "comment" : "Convert: the file's own size",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Исходный"
           }
         }
       }
@@ -3308,6 +4033,39 @@
         }
       }
     },
+    "Put a .lrc file of the same name beside the song, or turn on Song Text in Settings → Playback." : {
+      "comment" : "Song text: how to add a text while looking online is off",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Положите рядом с песней файл .lrc с тем же именем или включите «Текст песни» в Настройках → Воспроизведение."
+          }
+        }
+      }
+    },
+    "Put a .lrc file of the same name beside the song." : {
+      "comment" : "Song text: how to add a text",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Положите рядом с песней файл .lrc с тем же именем."
+          }
+        }
+      }
+    },
+    "Quality" : {
+      "comment" : "Convert: how much a lossy format may give up",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Качество"
+          }
+        }
+      }
+    },
     "Quick Preview" : {
       "comment" : "Accessibility label of the Quick Preview window",
       "localizations" : {
@@ -3340,6 +4098,17 @@
         }
       },
       "comment" : "Status bar: reading dimensions, durations, dates"
+    },
+    "Reading the text…" : {
+      "comment" : "Toast while Copy Text reads a photo",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Чтение текста…"
+          }
+        }
+      }
     },
     "Red" : {
       "comment" : "Flag color, accent color",
@@ -3439,6 +4208,17 @@
         }
       },
       "comment" : "Context menu item; files are not touched"
+    },
+    "Remove the location" : {
+      "comment" : "Convert: leaves the photo's GPS details out",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Убрать геопозицию"
+          }
+        }
+      }
     },
     "Remove “%@” from the library?" : {
       "localizations" : {
@@ -3683,6 +4463,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Сохранено: %@"
+          }
+        }
+      }
+    },
+    "Screen" : {
+      "comment" : "Settings: the live backdrop draws at the screen's own rate",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Экран"
           }
         }
       }
@@ -3972,6 +4763,17 @@
         }
       }
     },
+    "Small" : {
+      "comment" : "Convert: quality, the smallest files",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Компактное"
+          }
+        }
+      }
+    },
     "Small Files" : {
       "comment" : "Settings group; shown in capitals",
       "localizations" : {
@@ -3983,12 +4785,78 @@
         }
       }
     },
+    "Small files, read by browsers and newer apps; without the camera details." : {
+      "comment" : "Convert: AVIF",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Небольшие файлы для браузеров и новых приложений; без данных камеры."
+          }
+        }
+      }
+    },
+    "Song Text" : {
+      "comment" : "Settings group: song texts; shown in capitals",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Текст песни"
+          }
+        }
+      }
+    },
+    "Song Text (L)" : {
+      "comment" : "Player: shows the song's text beside the cover",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Текст песни (L)"
+          }
+        }
+      }
+    },
+    "Songs" : {
+      "comment" : "Settings group: the audio player's effects; shown in capitals",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Песни"
+          }
+        }
+      }
+    },
+    "Songs without a .lrc file or text in their tags send their title, artist, album and length to lrclib.net. No account." : {
+      "comment" : "Settings: what looking up song texts sends",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Песни без файла .lrc и текста в тегах отправляют на lrclib.net название, исполнителя, альбом и длительность. Без учётной записи."
+          }
+        }
+      }
+    },
     "Sort By" : {
       "localizations" : {
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Сортировка"
+          }
+        }
+      }
+    },
+    "Sound Only" : {
+      "comment" : "Convert: a video's first sound track alone",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Только звук"
           }
         }
       }
@@ -4191,6 +5059,17 @@
         }
       }
     },
+    "Stop Converting" : {
+      "comment" : "Convert progress card: stops the run",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Остановить"
+          }
+        }
+      }
+    },
     "Swap (X)" : {
       "comment" : "Compare: the photos change places",
       "localizations" : {
@@ -4301,6 +5180,61 @@
         }
       }
     },
+    "Text" : {
+      "comment" : "Settings: only the song's text in perspective",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Текст"
+          }
+        }
+      }
+    },
+    "Text and Cover" : {
+      "comment" : "Settings: the song's text and the cover in perspective",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Текст и обложка"
+          }
+        }
+      }
+    },
+    "Text from the .lrc file" : {
+      "comment" : "Song text credit: a file beside the song",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Текст из файла .lrc"
+          }
+        }
+      }
+    },
+    "Text from the song's tags" : {
+      "comment" : "Song text credit: the song's own tags",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Текст из тегов песни"
+          }
+        }
+      }
+    },
+    "Text: %@" : {
+      "comment" : "Song text credit: the site the text came from",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Текст: %@"
+          }
+        }
+      }
+    },
     "That name can't be used." : {
       "comment" : "Rename: empty or invalid name",
       "localizations" : {
@@ -4341,6 +5275,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Файлы останутся на месте."
+          }
+        }
+      }
+    },
+    "The first sound track, in the audio format below." : {
+      "comment" : "Convert: what Sound Only gives",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Первая звуковая дорожка, в формате ниже."
           }
         }
       }
@@ -4410,6 +5355,28 @@
         }
       }
     },
+    "The smallest files for the quality; titles and artists are kept." : {
+      "comment" : "Convert: Opus",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Самые маленькие файлы при том же качестве; названия и исполнители сохраняются."
+          }
+        }
+      }
+    },
+    "The song's text in perspective" : {
+      "comment" : "Settings: song text and cover turned in perspective",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Текст песни в перспективе"
+          }
+        }
+      }
+    },
     "Theme" : {
       "comment" : "Settings group; shown in capitals",
       "localizations" : {
@@ -4475,12 +5442,13 @@
         }
       }
     },
-    "This folder is inside a library folder or contains one." : {
+    "This folder is inside a library folder." : {
+      "comment" : "Status bar: Add Folder refused",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Эта папка внутри папки библиотеки или содержит её."
+            "value" : "Эта папка уже внутри папки библиотеки."
           }
         }
       }
@@ -4539,6 +5507,17 @@
         }
       }
     },
+    "Track %lld" : {
+      "comment" : "Export Audio: a sound track by its number",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Дорожка %lld"
+          }
+        }
+      }
+    },
     "Trash" : {
       "comment" : "Sidebar: the system Trash",
       "localizations" : {
@@ -4546,6 +5525,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Корзина"
+          }
+        }
+      }
+    },
+    "Try Again" : {
+      "comment" : "Song text: asks lrclib.net once more",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Повторить"
+          }
+        }
+      }
+    },
+    "Uncompressed, as the track decodes: the largest files." : {
+      "comment" : "Export Audio: what WAV gives",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Без сжатия, как декодируется дорожка: самые большие файлы."
           }
         }
       }
@@ -4748,6 +5749,17 @@
         }
       }
     },
+    "Waves in the cover's colors that move with the song's bass." : {
+      "comment" : "Settings: what the live backdrop is",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Волны в цветах обложки, которые колышет бас песни."
+          }
+        }
+      }
+    },
     "Where" : {
       "comment" : "Get Info label: the file's folder",
       "localizations" : {
@@ -4832,6 +5844,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Не удалось разделить «%@»."
+          }
+        }
+      }
+    },
+    "“%@” has no sound" : {
+      "comment" : "Export Audio: the video has no audio track; the argument is its file name",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "В «%@» нет звука"
+          }
+        }
+      }
+    },
+    "…and %lld more" : {
+      "comment" : "Status bar tooltip: the number of left-out folders not listed",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "…и ещё %lld"
           }
         }
       }

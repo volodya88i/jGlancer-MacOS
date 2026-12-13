@@ -94,14 +94,16 @@ struct InfoView: View {
                     .foregroundStyle(JGColor.textPrimary)
                     .lineLimit(3)
                     .textSelection(.enabled)
+                    .jgWave(0, rise: JGMotion.waveRiseSmall)
                 facts(for: entry)
             } else {
                 Text(verbatim: "\(entries.count)")
                     .jgTextStyle(.display)
                     .foregroundStyle(JGColor.textPrimary)
+                    .jgWave(0, rise: JGMotion.waveRiseSmall)
                 row(
                     Text("Selected", comment: "Preview pane: label under the number of selected files; shown in capitals"),
-                    size(entries.map(\.size).reduce(0, +))
+                    size(entries.map(\.size).reduce(0, +)), at: 1
                 )
             }
         }
@@ -113,41 +115,43 @@ struct InfoView: View {
 
     @ViewBuilder
     private func facts(for entry: InfoEntry) -> some View {
-        row(Text("Size", comment: "Get Info label"), size(entry.size))
+        row(Text("Size", comment: "Get Info label"), size(entry.size), at: 1)
         detailed(entry)
         if let captured = entry.captured {
-            row(Text("Taken", comment: "Get Info label: capture date"), date(captured))
+            row(Text("Taken", comment: "Get Info label: capture date"), date(captured), at: 4)
         }
         if let modified = entry.modified {
-            row(Text("Modified", comment: "Get Info label"), date(modified))
+            row(Text("Modified", comment: "Get Info label"), date(modified), at: 5)
         }
         full(entry)
         // Camera, exposure, codecs and rates, read from the file (Phase 12).
         if let kind = entry.kind {
             MediaDetailsSection(url: URL(fileURLWithPath: entry.path), kind: kind)
                 .padding(.top, JGSpacing.xs)
+                .jgWave(8, rise: JGMotion.waveRiseSmall)
         }
     }
 
     @ViewBuilder
     private func detailed(_ entry: InfoEntry) -> some View {
         if let dimensions = entry.dimensions {
-            row(Text("Dimensions", comment: "Get Info label"), dimensions)
+            row(Text("Dimensions", comment: "Get Info label"), dimensions, at: 2)
         }
         if let duration = entry.duration, let text = DurationFormat.positional(duration) {
-            row(Text("Duration", comment: "Get Info label"), text)
+            row(Text("Duration", comment: "Get Info label"), text, at: 3)
         }
     }
 
     @ViewBuilder
     private func full(_ entry: InfoEntry) -> some View {
         if let created = entry.created {
-            row(Text("Created", comment: "Get Info label"), date(created))
+            row(Text("Created", comment: "Get Info label"), date(created), at: 6)
         }
-        row(Text("Where", comment: "Get Info label: the file's folder"), (entry.path as NSString).deletingLastPathComponent)
+        row(Text("Where", comment: "Get Info label: the file's folder"), (entry.path as NSString).deletingLastPathComponent, at: 7)
     }
 
-    private func row(_ label: Text, _ value: String) -> some View {
+    /// A fact: its label over its value, coming in as item `index` of the window's wave (0.7.0, WIN-116).
+    private func row(_ label: Text, _ value: String, at index: Int) -> some View {
         VStack(alignment: .leading, spacing: JGSpacing.xxs) {
             label
                 .jgTextStyle(.label)
@@ -158,6 +162,7 @@ struct InfoView: View {
                 .textSelection(.enabled)
                 .fixedSize(horizontal: false, vertical: true)
         }
+        .jgWave(index, rise: JGMotion.waveRiseSmall)
     }
 
     private func size(_ bytes: Int64) -> String {

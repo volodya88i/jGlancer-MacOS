@@ -227,8 +227,8 @@ struct StemProgressCard: View {
                     .buttonStyle(.jg(.secondary))
             }
             .padding(JGSpacing.m)
-            .jgPanelBackground(JGColor.bgRaised, in: JGShape(.medium))
-            .overlay(JGShape(.medium).strokeBorder(JGColor.lineHair, lineWidth: JGMetrics.outlineWidth))
+            .jgPanelBackground(JGColor.bgRaised, in: JGShape(.large))
+            .overlay(JGShape(.large).strokeBorder(JGColor.lineHair, lineWidth: JGMetrics.outlineWidth))
         }
     }
 

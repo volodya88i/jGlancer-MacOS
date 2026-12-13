@@ -10,6 +10,8 @@ struct PlaybackControls: View {
     let model: MediaViewerModel
     let isFullScreen: Bool
     let onToggleFullScreen: () -> Void
+    @Environment(\.appSettings) private var settings
+    @Environment(\.settingsStore) private var settingsStore
 
     private var playback: PlaybackController {
         model.playback
@@ -37,6 +39,17 @@ struct PlaybackControls: View {
             SegmentControls(model: model)
             if model.kind == .audio {
                 MusicButton(model: model)
+            }
+            if model.kind == .audio {
+                // The song's text beside the cover (L; MAC-073).
+                let title = Text("Song Text (L)", comment: "Player: shows the song's text beside the cover")
+                ViewerIconButton(
+                    symbol: "quote.bubble", label: title, isOn: settings.showsLyrics,
+                    // Where the text came from, as a second line of the tooltip (WIN-130).
+                    help: LyricsCredit.text(model.lyrics.phase).map { title + Text(verbatim: "\n") + $0 }
+                ) {
+                    settingsStore?.update { $0.showsLyrics.toggle() }
+                }
             }
             SpeedMenu(tuning: model.tuning, kind: model.kind)
             VolumeControl(tuning: model.tuning)
@@ -198,6 +211,8 @@ struct PlaybackScrubber: View {
     @State private var width: CGFloat = 0
     /// Seconds shown across the width (less than the duration when zoomed in).
     @State private var shownSeconds: Double?
+    /// Where the pointer rests over a video's bar: its frame shows above it (WIN-092).
+    @State private var hover: JGScrubberHover?
 
     var body: some View {
         JGScrubber(
@@ -223,7 +238,9 @@ struct PlaybackScrubber: View {
                 segmentModel?.segmentWindowChanged(range)
             }
         }
+        .onHover(showsFrames ? { hover = $0 } : nil)
         .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
+        .modifier(ScrubFrameOverlay(hover: showsFrames ? hover : nil, playback: playback, barWidth: width))
         .onAppear { observe(isObserving) }
         .onDisappear { observe(false) }
         .onChange(of: isObserving) { observe(isObserving) }
@@ -233,6 +250,11 @@ struct PlaybackScrubber: View {
             let pointPerUpdate = playback.timeUpdateInterval(duration: shownSeconds ?? playback.duration, width: Double(width))
             playback.timeUpdateInterval = max(pointPerUpdate, PlaybackController.smoothUpdateInterval)
         }
+    }
+
+    /// Videos show the frame under the pointer above the bar; songs do not.
+    private var showsFrames: Bool {
+        playback.info?.hasVideo == true
     }
 
     /// Drawn as the plain ruler (Settings → Decor → Audio player, Video player).

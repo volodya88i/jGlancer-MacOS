@@ -34,6 +34,11 @@ final class ListController: NSObject {
     var isApplying = false
     private var needsFocusRestore = true
     private static let rowCapacity = 10000
+    /// Files from Finder dropped on the list off its folder rows: opened as on the rest of the pane.
+    var onOpen: (([URL]) -> Void)?
+    /// The folder row a drag rests on, unfolding after a moment (`ListController+Drop`).
+    var unfoldTarget: Int64?
+    var unfoldTask: Task<Void, Never>?
 
     init(model: LibraryModel) {
         self.model = model
@@ -55,6 +60,7 @@ final class ListController: NSObject {
         outlineView.doubleAction = #selector(doubleClicked)
         outlineView.setDraggingSourceOperationMask(.copy, forLocal: false)
         outlineView.setDraggingSourceOperationMask([.move, .copy], forLocal: true)
+        outlineView.registerForDraggedTypes([.fileURL])
         outlineView.setAccessibilityLabel(String(localized: "Library", comment: "Accessibility label of the thumbnail grid"))
         addColumns()
         // The user's column widths and order, per pane. The table also restores a sort of its own: the library's sort

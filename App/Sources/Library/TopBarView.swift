@@ -57,7 +57,7 @@ struct TopBarView: View {
         .fixedSize()
     }
 
-    /// Grid or list (D-125), the selected one inverted like the kind filters.
+    /// Grid, list (D-125) or columns (WIN-106), the selected one inverted like the kind filters.
     private var viewModeToggle: some View {
         JGJoinedToggles([
             JGJoinedToggles.Item(
@@ -68,13 +68,18 @@ struct TopBarView: View {
                 id: "list", symbol: "list.bullet", label: Text("as List", comment: "View menu: files in a Finder-style list"),
                 isOn: model.state.viewMode == .list
             ) { model.setViewMode(.list) },
+            JGJoinedToggles.Item(
+                id: "columns", symbol: "rectangle.split.3x1",
+                label: Text("as Columns", comment: "View menu: folders and files in Finder-style columns"),
+                isOn: model.state.viewMode == .columns
+            ) { model.setViewMode(.columns) },
         ])
     }
 
-    /// The thumbnails' size in the grid, the rows' height in the list.
+    /// The thumbnails' size in the grid, the rows' height in the list and the columns.
     @ViewBuilder
     private var sizeRuler: some View {
-        if model.state.viewMode == .list {
+        if model.state.viewMode != .grid {
             JGSlider(
                 value: Binding(get: { model.state.listRowHeight }, set: { model.setListRowHeight($0) }),
                 in: JGMetrics.listRowHeightRange,
@@ -182,9 +187,11 @@ struct TopBarView: View {
             }
             .pickerStyle(.inline)
             Divider()
-            Toggle(isOn: Binding(get: { model.state.includeSubfolders }, set: { model.setIncludeSubfolders($0) })) {
+            Toggle(isOn: Binding(get: { model.state.queriesSubfolders }, set: { model.setIncludeSubfolders($0) })) {
                 Text("Include Subfolders")
             }
+            // The columns are the subfolders.
+            .disabled(model.state.viewMode == .columns)
         } label: {
             HStack(spacing: JGSpacing.xxs) {
                 Self.sortName(model.state.sort)

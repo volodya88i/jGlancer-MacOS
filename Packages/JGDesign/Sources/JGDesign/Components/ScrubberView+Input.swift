@@ -5,6 +5,7 @@ public extension ScrubberView {
     // MARK: Seeking and segment ends
 
     override func mouseDown(with event: NSEvent) {
+        endHover()
         let x = convert(event.locationInWindow, from: nil).x
         if let edge = segmentEdge(near: x) {
             draggedEdge = edge
@@ -31,6 +32,47 @@ public extension ScrubberView {
         }
         scrub(event, isFinal: true)
         isScrubbing = false
+        if bounds.contains(convert(event.locationInWindow, from: nil)) {
+            reportHover(event)
+        }
+    }
+
+    // MARK: Hover (the frame under the pointer, WIN-092)
+
+    override func updateTrackingAreas() {
+        super.updateTrackingAreas()
+        if let hoverArea {
+            removeTrackingArea(hoverArea)
+            self.hoverArea = nil
+        }
+        guard onHover != nil else { return }
+        let area = NSTrackingArea(
+            rect: .zero, options: [.mouseEnteredAndExited, .mouseMoved, .activeInActiveApp, .inVisibleRect], owner: self
+        )
+        addTrackingArea(area)
+        hoverArea = area
+    }
+
+    override func mouseEntered(with event: NSEvent) {
+        reportHover(event)
+    }
+
+    override func mouseMoved(with event: NSEvent) {
+        reportHover(event)
+    }
+
+    override func mouseExited(with _: NSEvent) {
+        endHover()
+    }
+
+    private func reportHover(_ event: NSEvent) {
+        guard let onHover, duration > 0, NSEvent.pressedMouseButtons == 0 else { return }
+        let x = min(max(convert(event.locationInWindow, from: nil).x, 0), bounds.width)
+        onHover(JGScrubberHover(seconds: visible.time(at: x, width: max(bounds.width, 1)), x: x))
+    }
+
+    internal func endHover() {
+        onHover?(nil)
     }
 
     private func scrub(_ event: NSEvent, isFinal: Bool) {

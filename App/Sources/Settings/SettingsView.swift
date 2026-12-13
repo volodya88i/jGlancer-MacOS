@@ -26,7 +26,7 @@ struct SettingsView: View {
             .background(JGColor.bgPanel)
             JGHairline(.vertical)
             ScrollView {
-                VStack(alignment: .leading, spacing: JGSpacing.l) {
+                VStack(alignment: .leading, spacing: JGSpacing.m) {
                     switch section {
                     case .general: GeneralSettings(store: appModel.settingsStore, updates: appModel.updates)
                     case .appearance: AppearanceSettings(store: appModel.settingsStore)
@@ -93,24 +93,39 @@ private struct SettingsSectionRow: View {
             .foregroundStyle(isSelected ? JGColor.textPrimary : JGColor.textSecondary)
             .padding(.horizontal, JGSpacing.xs)
             .frame(height: JGMetrics.controlHeightCompact)
-            .background(isSelected ? JGColor.bgRaised : JGColor.bgPanel, in: JGShape(.small))
-            .contentShape(JGShape(.small))
+            .background(isSelected ? JGColor.bgRaised : JGColor.bgPanel, in: JGShape(.medium))
+            .contentShape(JGShape(.medium))
         }
         .buttonStyle(.plain)
         .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
 }
 
-/// A labelled group of settings.
+/// A group of settings (0.7.0, Windows WIN-111): a hairline card (`bg.panel`, `line.hair`, radius 12, 16 pt inside)
+/// with its kicker at the top, numbered in page order ("01 — LANGUAGE"). Cards of their own (the looks) go unboxed.
+/// Turning to a page brings its groups in as a wave.
 struct SettingsGroup<Content: View>: View {
+    let number: Int
     let title: Text
+    var boxed = true
     @ViewBuilder let content: Content
 
     var body: some View {
-        VStack(alignment: .leading, spacing: JGSpacing.xs) {
-            JGSectionHeader(title)
-            content
+        VStack(alignment: .leading, spacing: JGSpacing.s) {
+            JGSectionHeader(title, number: number)
+            VStack(alignment: .leading, spacing: JGSpacing.xs) {
+                content
+            }
         }
+        .padding(boxed ? JGSpacing.m : 0)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background {
+            if boxed {
+                JGShape(.large).fill(JGColor.bgPanel)
+                JGShape(.large).strokeBorder(JGColor.lineHair, lineWidth: JGMetrics.outlineWidth)
+            }
+        }
+        .jgWave(number - 1)
     }
 }
 

@@ -50,7 +50,7 @@ struct ContrastTests {
     @Test func tokenNamesAreUnique() {
         let names = JGColor.all.map(\.name)
         #expect(Set(names).count == names.count)
-        #expect(names.count == 24)
+        #expect(names.count == 25)
     }
 
     @Test(arguments: [true, false])

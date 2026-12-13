@@ -5,13 +5,12 @@ import SwiftUI
 
 /// The sidebar's ALBUMS section (docs/FEATURES.md §6): a row per album with its cover, name and count; + makes a
 /// new one. A row takes dropped tiles (they join the album), renames on double-click, and has Rename, Export to
-/// Folder… and Delete Album in its menu. Deleting an album never touches files. Compact (the strip, D-128): covers
-/// only, under a short line in place of the section's name.
+/// Folder… and Delete Album in its menu. Deleting an album never touches files. On the strip (D-128): covers only,
+/// under a short line in place of the section's name.
 struct SidebarAlbums: View {
     let model: LibraryModel
     /// The pane a click shows the album in (D-89).
     let target: LibraryModel
-    var compact = false
     let onExport: (Int64) -> Void
     @State private var albumToDelete: Album?
 
@@ -21,15 +20,14 @@ struct SidebarAlbums: View {
                 JGHairline()
                     .frame(width: JGMetrics.sidebarIconBox)
                     .padding(.leading, SidebarStripGeometry.iconInset)
-                    .sidebarStripOpacity(compact)
+                    .sidebarFade(.stripOnly)
                 header
-                    .sidebarLabelOpacity(compact)
-                    .allowsHitTesting(!compact)
+                    .sidebarFade(.labels)
             }
             .frame(height: JGMetrics.controlHeightCompact)
             ForEach(model.albums) { album in
                 AlbumRow(
-                    model: model, target: target, album: album, compact: compact, onExport: { onExport(album.id) },
+                    model: model, target: target, album: album, onExport: { onExport(album.id) },
                     onDelete: { albumToDelete = album }
                 )
             }
@@ -85,13 +83,12 @@ private struct AlbumRow: View {
     let model: LibraryModel
     let target: LibraryModel
     let album: Album
-    var compact = false
     let onExport: () -> Void
     let onDelete: () -> Void
 
     @State private var cover: CGImage?
     @State private var isDropTarget = false
-    @Environment(\.sidebarRowWidth) private var rowWidth
+    @Environment(\.sidebarMorph) private var morph
     @State private var name = ""
     @FocusState private var isEditing: Bool
 
@@ -104,35 +101,26 @@ private struct AlbumRow: View {
     }
 
     var body: some View {
-        HStack(spacing: 0) {
+        // The cover glides to the strip's middle and the name follows it while the sidebar folds (D-128).
+        SidebarStripRow(
+            iconLeading: JGSpacing.xs, labelGap: JGSpacing.xs, isSelected: isSelected, isDropTarget: isDropTarget
+        ) {
             coverView
-            Spacer(minLength: 0)
-        }
-        .padding(.leading, compact ? SidebarStripGeometry.iconInset : JGSpacing.xs)
-        .frame(width: compact ? SidebarStripGeometry.rowWidth : rowWidth, height: JGMetrics.controlHeightCompact)
-        .overlay(alignment: .leading) {
-            // The name moves with its row while the sidebar unfolds (D-128).
+        } label: {
             label
-                .frame(width: max(rowWidth - labelLeading - JGSpacing.xs, 0), alignment: .leading)
-                .offset(x: labelLeading)
-                .sidebarLabelOpacity(compact)
-                .allowsHitTesting(!compact)
         }
-        .background(isSelected ? JGColor.bgRaised : JGColor.bgPanel, in: JGShape(.small))
-        .jgDropMark(isDropTarget, in: JGShape(.small))
-        .contentShape(JGShape(.small))
-        .help(compact ? Text(verbatim: album.name) : Text(verbatim: ""))
+        .help(morph.isFolded ? Text(verbatim: album.name) : Text(verbatim: ""))
         // Select on the first click; a count-2 tap gesture before it would hold every click for the double-click
         // interval (~0.5 s). The double click renames alongside.
         .onTapGesture { target.select(albumID: album.id) }
         .simultaneousGesture(TapGesture(count: 2).onEnded {
-            if !compact {
+            if !morph.isFolded {
                 model.renamingAlbumID = album.id
             }
         })
         .contextMenu {
             // The strip has no name to edit in place.
-            if !compact {
+            if !morph.isFolded {
                 Button { model.renamingAlbumID = album.id } label: { Text("Rename", comment: "Undo menu: the operation to undo") }
             }
             Button(action: onExport) { Text("Export to Folder…", comment: "Album menu: copies the album's files to a folder") }
@@ -150,10 +138,6 @@ private struct AlbumRow: View {
         .accessibilityElement(children: .combine)
         .accessibilityLabel(Text(verbatim: album.name))
         .accessibilityAddTraits(isSelected ? [.isSelected, .isButton] : [.isButton])
-    }
-
-    private var labelLeading: CGFloat {
-        JGSpacing.xs + JGMetrics.sidebarIconBox + JGSpacing.xs
     }
 
     /// The name (editable in place) and the count.

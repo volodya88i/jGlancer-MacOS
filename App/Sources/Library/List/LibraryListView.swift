@@ -17,10 +17,13 @@ struct LibraryListView: NSViewRepresentable {
     /// The folder shown with its subfolders when they are included; nil for a flat list.
     let shown: FolderNode?
     let insets: NSEdgeInsets
+    /// Files from Finder dropped off the folder rows (the pane's own drop).
+    var onOpen: (([URL]) -> Void)?
 
-    init(model: LibraryModel, insets: NSEdgeInsets = NSEdgeInsets()) {
+    init(model: LibraryModel, insets: NSEdgeInsets = NSEdgeInsets(), onOpen: (([URL]) -> Void)? = nil) {
         self.model = model
         self.insets = insets
+        self.onOpen = onOpen
         refsVersion = model.refsVersion
         selection = AnyHashable(model.selection.selected)
         rowHeight = model.state.listRowHeight
@@ -51,6 +54,7 @@ struct LibraryListView: NSViewRepresentable {
     }
 
     func updateNSView(_: NSScrollView, context: Context) {
+        context.coordinator.onOpen = onOpen
         context.coordinator.setInsets(insets)
         context.coordinator.sync(shown: shown)
     }

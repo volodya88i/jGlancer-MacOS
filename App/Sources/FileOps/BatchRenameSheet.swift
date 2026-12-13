@@ -126,7 +126,7 @@ struct BatchRenameSheet: View {
         }
         .frame(height: JGMetrics.batchRenameListHeight)
         .padding(JGSpacing.xs)
-        .background(JGColor.bgBase, in: JGShape(.small))
+        .background(JGColor.bgBase, in: JGShape(.medium))
     }
 
     private func buttons(enabled: Bool, names: [String]) -> some View {

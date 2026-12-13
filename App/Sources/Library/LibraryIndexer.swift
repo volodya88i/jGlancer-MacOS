@@ -24,6 +24,9 @@ final class LibraryIndexer {
     /// A watched root's files changed on disk (added, edited elsewhere, downloaded from the cloud): views drop their
     /// cached rows (set by the library model).
     @ObservationIgnored var onFilesChanged: (() -> Void)?
+    /// The scan a root's watch starts with (at launch, or when the folder was just added) left folders out: no access,
+    /// or the database refused them (WIN-104). Rescans after changes on disk do not report.
+    @ObservationIgnored var onSkipped: ((Int64, ScanReport) -> Void)?
     @ObservationIgnored private var lastProgress: [Int64: Date] = [:]
     static let progressInterval = 0.25
 
@@ -60,10 +63,14 @@ final class LibraryIndexer {
         let onUpdate: @Sendable (WatchUpdate) -> Void = { [weak self] update in
             guard let self else { return }
             let changed = update.report.hasChanges
+            let skipped = update.isInitial && update.report.unreadableDirectories > 0 ? update.report : nil
             Task { @MainActor in
                 self.rootIndexed(rootID, isOnline: true)
                 if changed {
                     self.onFilesChanged?()
+                }
+                if let skipped {
+                    self.onSkipped?(rootID, skipped)
                 }
             }
         }

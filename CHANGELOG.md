@@ -4,6 +4,39 @@ One short entry per published build of the macOS app. Versions are `major.minor.
 the patch number goes up by one for the next one; the minor number goes up for larger releases. The Windows version
 keeps its own changelog in its repository.
 
+## 0.7.0 — in progress
+
+**New**
+- A folder that contains library folders can be added: they become part of it, keeping flags and albums.
+- In the list view files can be dropped on folder rows; a folded folder opens when the drag rests on it.
+- Control Center's Now Playing shows the song's title, artist, album and cover; its bar moves the song.
+- Resting the pointer on a video's seek bar shows the frame at that place above it.
+- Resting the pointer on a video's tile and moving it across plays through the video's frames.
+- The song player's buttons fade with its top bar when idle; the timeline stays.
+- Live Text: text on a photo in the viewer can be selected and copied; Copy Text (⇧⌘T) copies all of it.
+- Export Audio… saves a video's sound tracks as M4A, WAV or FLAC files, a file per track.
+- Convert… turns photos, videos and songs into other formats (JPEG, HEIC, AVIF, PNG, TIFF; H.264, HEVC; AAC, ALAC, FLAC, Opus, WAV), also from Finder's Services menu.
+- View ▸ as Columns (⌃⌘3): folders and files in Finder-style columns.
+- A new look: near-black cool surfaces, a blue accent (lavender stays among the choices), an orange playhead for what
+  plays now, Settings in numbered cards, one calm motion curve with waves, rising toasts and fading selection.
+- Song Text (L): the song's text beside the cover, line by line in time, from a .lrc file, the tags or lrclib.net.
+- Behind songs, large slow waves in the cover's colors move with the bass; the song's text and the cover can turn
+  in perspective (Settings ▸ Appearance ▸ Songs).
+
+**Fixed**
+- The viewers' controls no longer hide while a menu is open.
+- Folders with many small subfolders are scanned more than twice as fast.
+- A folder the app cannot read no longer stops the rest of a library folder from being scanned; the status bar
+  names what it left out.
+- Opening another file from Finder while the player plays no longer closes the app (or stops what plays); the file
+  just opens in the window.
+- The sidebar folds and unfolds in one smooth move: its icons no longer jump when the pinned folders and subfolders
+  come and go.
+- Opening a folder in columns no longer closes the app.
+- The song's lines glide as one soft wave, spreading apart and closing up as the next line comes; changing songs no
+  longer jerks the text.
+- Resizing the window no longer cuts off the song player's cover and text: they take their place at once.
+
 ## 0.6.5 — 2026-12-03
 Segments dragged out of the player now drop into DaVinci Resolve.
 

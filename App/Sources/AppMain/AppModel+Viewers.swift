@@ -1,4 +1,5 @@
 import Foundation
+import JGLyrics
 import JGModel
 import JGPlayback
 import JGScanner
@@ -50,6 +51,21 @@ extension AppModel {
         model.showMessage = { [weak self] in self?.fileOps?.showMessage($0) }
         model.analyses = analyses
         model.segmentCutsExactly = settingsStore.settings.segmentCutsExactly
+        model.lyrics.finder = lyricsFinder()
+    }
+
+    /// The song texts' finder, with the open library's memory of lrclib.net's answers (MAC-073).
+    private func lyricsFinder() -> LyricsFinder {
+        if let kept = lyricsFinderCache, kept.store === library?.store {
+            return kept.finder
+        }
+        let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "0"
+        let finder = LyricsFinder(
+            memory: library.map { StoreLyricsMemory(store: $0.store) },
+            userAgent: LRCLib.userAgent(app: AppIdentity.name, version: version, page: UpdateService.repositoryPage)
+        )
+        lyricsFinderCache = (library?.store, finder)
+        return finder
     }
 
     /// The grid's query narrowed to one kind: what the viewer pages through.

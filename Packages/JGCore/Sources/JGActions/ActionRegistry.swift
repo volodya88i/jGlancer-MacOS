@@ -11,6 +11,10 @@ public enum ActionID: String, CaseIterable, Sendable {
     case compare
     /// Songs into vocals, drums, bass… (D-97).
     case splitStems
+    /// A video's sound tracks, each as its own file (WIN-079).
+    case exportAudio
+    /// Photos, videos and songs into other formats, as new files (WIN-091).
+    case convert
     case openWith
     case editInPrimaryApp
     case addToAlbum
@@ -25,6 +29,8 @@ public enum ActionID: String, CaseIterable, Sendable {
     case revealInFinder
     case copyPath
     case copy
+    /// The text in one photo onto the pasteboard (WIN-094).
+    case copyText
     case moveToTrash
     /// The Flag submenu (colors and Remove Flag).
     case flag
@@ -100,10 +106,10 @@ public enum ActionAvailability: Equatable, Sendable {
 public enum ActionRegistry {
     /// Menu sections in order (docs/FEATURES.md §8); the destructive action is last and alone.
     public static let sections: [[ActionID]] = [
-        [.open, .quickPreview, .playInMiniPlayer, .compare, .splitStems, .openWith, .editInPrimaryApp],
+        [.open, .quickPreview, .playInMiniPlayer, .compare, .splitStems, .exportAudio, .convert, .openWith, .editInPrimaryApp],
         [.addToAlbum, .removeFromAlbum, .setAlbumCover, .setFolderIcon, .moveTo, .copyTo, .rename],
         [.flag],
-        [.getInfo, .revealInFinder, .copyPath, .copy],
+        [.getInfo, .revealInFinder, .copyPath, .copy, .copyText],
         [.moveToTrash],
     ]
 
@@ -122,6 +128,7 @@ public enum ActionRegistry {
         .revealInFinder: ActionShortcut("r", [.command, .option]),
         .copyPath: ActionShortcut("c", [.command, .option]),
         .copy: ActionShortcut("c", .command),
+        .copyText: ActionShortcut("t", [.command, .shift]),
         .moveToTrash: ActionShortcut("\u{8}", .command),
         .removeFromAlbum: ActionShortcut("\u{8}"),
     ]
@@ -136,15 +143,14 @@ public enum ActionRegistry {
             return .enabled
         case .flag:
             return features.contains(.flags) ? .enabled : .hidden
-        case .open, .quickPreview, .playInMiniPlayer, .compare, .splitStems:
+        case .open, .quickPreview, .playInMiniPlayer, .compare, .splitStems, .exportAudio, .convert:
             return openingAvailability(id, selection)
         case .openWith, .editInPrimaryApp:
             return openWithAvailability(id, selection, features, primaryAppKinds)
         case .addToAlbum, .removeFromAlbum, .setAlbumCover:
             return albumAvailability(id, selection, features)
-        case .setFolderIcon:
-            // One photo, in the library (its folder's icon); the viewer has no folder at hand.
-            return selection.place != .viewer && selection.kinds == [.photo] && selection.fileCount == 1 ? .enabled : .hidden
+        case .setFolderIcon, .copyText:
+            return onePhotoAvailability(id, selection)
         case .moveTo, .copyTo, .moveToTrash, .rename:
             guard features.contains(.fileOperations) else { return .hidden }
             // A viewer copies and trashes its file; moving and renaming happen in the library.
@@ -156,12 +162,25 @@ public enum ActionRegistry {
         }
     }
 
-    /// In a viewer the file is already open, but its song can go on in the mini player or be split; the mini player
-    /// and Split into Stems take songs only; Compare takes exactly two photos.
+    /// Use as Folder Icon: one photo in the library (its folder's icon; the viewer has no folder at hand). Copy Text: one
+    /// photo anywhere.
+    private static func onePhotoAvailability(_ id: ActionID, _ selection: ActionSelection) -> ActionAvailability {
+        guard selection.kinds == [.photo], selection.fileCount == 1 else { return .hidden }
+        return id == .setFolderIcon && selection.place == .viewer ? .hidden : .enabled
+    }
+
+    /// In a viewer the file is already open, but its song can go on in the mini player or be split, and a video's sound
+    /// exported or the file converted; the mini player and Split into Stems take songs only; Export Audio one video
+    /// (several: disabled); Convert any files; Compare exactly two photos.
     private static func openingAvailability(_ id: ActionID, _ selection: ActionSelection) -> ActionAvailability {
-        guard selection.place != .viewer || id == .playInMiniPlayer || id == .splitStems else { return .hidden }
+        let worksInViewer: Set<ActionID> = [.playInMiniPlayer, .splitStems, .exportAudio, .convert]
+        guard selection.place != .viewer || worksInViewer.contains(id) else { return .hidden }
         switch id {
         case .playInMiniPlayer, .splitStems: return selection.kinds == [.audio] ? .enabled : .hidden
+        case .exportAudio:
+            guard selection.kinds == [.video] else { return .hidden }
+            return selection.fileCount == 1 ? .enabled : .disabled
+        case .convert: return .enabled
         case .compare: return selection.kinds == [.photo] && selection.fileCount == 2 ? .enabled : .hidden
         default: return .enabled
         }

@@ -121,18 +121,46 @@ struct ViewerMessage<Actions: View>: View {
     }
 }
 
-/// Hides viewer chrome after a short idle: one cancellable task per activity, no timers.
+/// Hides viewer chrome after a short idle: one cancellable task per activity, no timers. Nothing hides while a menu
+/// is open (a context menu, the speed menu): the idle counts again from when it closes (WIN-125, WIN-132).
 @MainActor
 final class IdleHider {
     private var task: Task<Void, Never>?
+    private var isMenuOpen = false
+    /// The hide that came due while a menu was open.
+    private var waiting: (hidesCursor: Bool, hide: @MainActor () -> Bool)?
+    private var observers: [NSObjectProtocol] = []
+
+    init() {
+        let center = NotificationCenter.default
+        observers = [
+            center.addObserver(forName: NSMenu.didBeginTrackingNotification, object: nil, queue: .main) { [weak self] _ in
+                MainActor.assumeIsolated { self?.isMenuOpen = true }
+            },
+            center.addObserver(forName: NSMenu.didEndTrackingNotification, object: nil, queue: .main) { [weak self] _ in
+                MainActor.assumeIsolated { self?.menuClosed() }
+            },
+        ]
+    }
+
+    isolated deinit {
+        for observer in observers {
+            NotificationCenter.default.removeObserver(observer)
+        }
+    }
 
     /// Calls `hide` after `JGMetrics.hudIdleSeconds` unless `schedule` or `cancel` comes first; when `hide`
     /// returns true (it hid something), the cursor hides too until the mouse moves.
     func schedule(hidesCursor: Bool = true, _ hide: @escaping @MainActor () -> Bool) {
         task?.cancel()
-        task = Task {
+        waiting = nil
+        task = Task { [weak self] in
             try? await Task.sleep(for: .seconds(JGMetrics.hudIdleSeconds))
-            guard !Task.isCancelled else { return }
+            guard !Task.isCancelled, let self else { return }
+            guard !isMenuOpen else {
+                waiting = (hidesCursor, hide)
+                return
+            }
             if hide(), hidesCursor {
                 NSCursor.setHiddenUntilMouseMoves(true)
             }
@@ -142,14 +170,24 @@ final class IdleHider {
     func cancel() {
         task?.cancel()
         task = nil
+        waiting = nil
+    }
+
+    private func menuClosed() {
+        isMenuOpen = false
+        if let waiting {
+            schedule(hidesCursor: waiting.hidesCursor, waiting.hide)
+        }
     }
 }
 
 /// The one material of the viewers' bottom panels (filmstrip, scrubber and controls): frosted glass with a light
-/// blur and a medium scrim tint, so media shows through but text stays readable. Opaque with Reduce Transparency.
+/// blur and a medium scrim tint, so media shows through but text stays readable. Opaque with Reduce Transparency;
+/// only the scrim over the live backdrop (its waves are soft already, MAC-074, Windows WIN-123).
 struct ViewerGlass: ViewModifier {
     var tint = JGMetrics.glassTintOpacity
     @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
+    @Environment(\.viewerGlassBlurs) private var blurs
 
     func body(content: Content) -> some View {
         content.background {
@@ -158,12 +196,19 @@ struct ViewerGlass: ViewModifier {
             } else {
                 ZStack {
                     // Part-strength material: a softer blur than the system's thinnest.
-                    Rectangle().fill(.ultraThinMaterial).opacity(JGMetrics.glassBlurOpacity)
+                    if blurs {
+                        Rectangle().fill(.ultraThinMaterial).opacity(JGMetrics.glassBlurOpacity)
+                    }
                     Rectangle().fill(JGColor.overlayScrim).opacity(tint)
                 }
             }
         }
     }
+}
+
+extension EnvironmentValues {
+    /// False over the live backdrop: the viewers' panels keep their scrim but do not blur.
+    @Entry var viewerGlassBlurs = true
 }
 
 extension View {

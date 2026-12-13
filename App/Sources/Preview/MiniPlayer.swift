@@ -150,9 +150,9 @@ struct MiniPlayer: View {
                     Image(decorative: cover, scale: 1)
                         .resizable()
                         .scaledToFit()
-                        .clipShape(JGShape(.medium))
+                        .clipShape(JGShape(.large))
                 } else {
-                    JGShape(.medium)
+                    JGShape(.large)
                         .fill(JGColor.bgRaised)
                         .overlay {
                             Image(systemName: "waveform")

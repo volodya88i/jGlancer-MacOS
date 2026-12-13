@@ -56,9 +56,7 @@ private struct AboutView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: JGSpacing.s) {
-            Text(verbatim: AppIdentity.name)
-                .jgTextStyle(.display)
-                .foregroundStyle(JGColor.textPrimary)
+            JGChromaticText(AppIdentity.name)
             Text("Version \(version)", comment: "About: the argument is the version number")
                 .jgTextStyle(.mono)
                 .foregroundStyle(JGColor.textSecondary)
@@ -85,7 +83,7 @@ private struct AboutView: View {
                         .padding(JGSpacing.s)
                 }
                 .frame(height: JGMetrics.batchRenameListHeight)
-                .background(JGColor.bgBase, in: JGShape(.small))
+                .background(JGColor.bgBase, in: JGShape(.medium))
             }
             HStack(spacing: JGSpacing.xs) {
                 Spacer()

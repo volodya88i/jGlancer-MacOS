@@ -29,6 +29,10 @@ struct StatusBarView: View {
                     .accessibilityHidden(true)
                 problemText(problem)
                     .foregroundStyle(JGColor.textPrimary)
+                    .truncationMode(.middle)
+                    .frame(maxWidth: JGMetrics.statusProblemMaxWidth, alignment: .leading)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .help(problemDetail(problem))
                 Button {
                     model.problem = nil
                 } label: {
@@ -65,8 +69,36 @@ struct StatusBarView: View {
     private func problemText(_ problem: LibraryModel.Problem) -> Text {
         switch problem {
         case .alreadyInLibrary: Text("This folder is already in the library.")
-        case .overlapsLibraryFolder: Text("This folder is inside a library folder or contains one.")
+        case .overlapsLibraryFolder: Text("This folder is inside a library folder.", comment: "Status bar: Add Folder refused")
         case .folderUnavailable: Text("The folder is not available.")
+        case let .unreadable(folder, places, count):
+            if let place = places.first, !place.isEmpty, count > 1 {
+                Text(
+                    "Couldn't read “\(place)” and \(count - 1) more in “\(folder)”",
+                    comment: "Status bar: folders a scan left out; a folder's place, how many more, the library folder"
+                )
+            } else if let place = places.first, !place.isEmpty {
+                Text("Couldn't read “\(place)” in “\(folder)”", comment: "Status bar: a folder a scan left out, then its library folder")
+            } else {
+                Text("Couldn't read “\(folder)”", comment: "Status bar: a library folder its scan could not open")
+            }
         }
+    }
+
+    /// The tooltip: the places a scan left out and what to do about them.
+    private func problemDetail(_ problem: LibraryModel.Problem) -> Text {
+        guard case let .unreadable(folder, places, count) = problem else { return Text(verbatim: "") }
+        var lines = places.map { $0.isEmpty ? folder : $0 }
+        if count > places.count {
+            lines.append(String(
+                localized: "…and \(count - places.count) more",
+                comment: "Status bar tooltip: the number of left-out folders not listed"
+            ))
+        }
+        lines.append("")
+        let advice: String.LocalizationValue =
+            "No access to these folders. Give access in Finder (Get Info ▸ Sharing & Permissions); they are read again at the next launch."
+        lines.append(String(localized: advice, comment: "Status bar tooltip under the folders a scan left out"))
+        return Text(verbatim: lines.joined(separator: "\n"))
     }
 }

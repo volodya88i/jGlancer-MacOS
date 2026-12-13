@@ -3,58 +3,78 @@ import JGDesign
 import SwiftUI
 
 /// The sidebar as one panel (D-128): docked beside the files, folded into its strip, or out over the files from the
-/// strip. It is the same view at every width: unfolding moves its icons to their places and brings the names in, so the
-/// strip visibly opens rather than a second panel coming in. Over the files it casts a shadow; docked, its edge drags.
-struct SidebarPanel: View {
+/// strip. It is the same view at every width. Its fold is one animated value, `openness` (a spring set by LibraryView),
+/// and everything that moves is drawn from it at each frame: the visible width, the icons gliding to their places, the
+/// names fading, the pinned folders and subfolders closing, the shadow. A fold turned back half-way runs back from
+/// where it is. Over the files it casts a shadow; docked, its edge drags.
+struct SidebarPanel: View, Animatable {
     let model: LibraryModel
     /// The pane a click shows a folder or album in (D-89).
     let target: LibraryModel
-    /// The strip: icons only.
-    let isCompact: Bool
+    /// 0 the strip, 1 unfolded; a spring may pass 1 a little.
+    var openness: Double
+    /// Going to the strip, or there.
+    let isFolded: Bool
+    /// The pinned folders and subfolders are there (not once the strip has settled).
+    let showsOpenRows: Bool
     /// Beside the files (the files leave it room); otherwise it lies over them.
     let isDocked: Bool
-    let width: CGFloat
-    /// The unfolded width: the content is laid out at it also while folded, so unfolding moves things rather than
+    /// The unfolded width: the content is laid out at it also while folded, so folding moves things rather than
     /// squeezing them.
     let contentWidth: CGFloat
     let peek: SidebarPeek
     @State private var isDropTarget = false
 
+    nonisolated var animatableData: Double {
+        get { openness }
+        set { openness = newValue }
+    }
+
+    private var morph: SidebarMorph {
+        SidebarMorph(openness: openness, isFolded: isFolded, hasOpenRows: showsOpenRows)
+    }
+
     var body: some View {
-        SidebarView(model: model, target: target, toggleRole: isDocked ? .hide : .keepOpen, compact: isCompact)
-            .environment(\.sidebarRowWidth, contentWidth - 2 * JGSpacing.xs)
-            .frame(width: contentWidth)
-            .frame(width: width, alignment: .leading)
-            .clipped()
-            // Clipping hides what lies beyond the visible width but leaves it hit-testable: the pointer, clicks and the
-            // scroll wheel over the files beside the strip must reach the files, not the folded panel's content.
-            .contentShape(Rectangle())
-            .overlay(alignment: .trailing) {
-                // On the strip the top bar runs on over it, so its edge starts under the bar.
-                JGHairline(.vertical)
-                    .padding(.top, isCompact ? JGMetrics.barHeight + JGMetrics.outlineWidth : 0)
+        let morph = morph
+        let width = morph.mix(JGMetrics.sidebarStripWidth, contentWidth)
+        SidebarView(
+            model: model, target: target, toggleRole: isDocked ? .hide : .keepOpen, isFolded: isFolded,
+            showsOpenRows: showsOpenRows
+        )
+        .environment(\.sidebarRowWidth, contentWidth - 2 * JGSpacing.xs)
+        .environment(\.sidebarMorph, morph)
+        .frame(width: contentWidth)
+        .frame(width: width, alignment: .leading)
+        .clipped()
+        // Clipping hides what lies beyond the visible width but leaves it hit-testable: the pointer, clicks and the
+        // scroll wheel over the files beside the strip must reach the files, not the folded panel's content.
+        .contentShape(Rectangle())
+        .overlay(alignment: .trailing) {
+            // On the strip the top bar runs on over it, so its edge starts under the bar.
+            JGHairline(.vertical)
+                .padding(.top, morph.stripOnly > 0.5 ? JGMetrics.barHeight + JGMetrics.outlineWidth : 0)
+        }
+        .background {
+            Rectangle()
+                .fill(JGColor.bgPanel)
+                .shadow(
+                    color: .black.opacity(isDocked ? 0 : JGMetrics.sidebarPeekShadowOpacity * Double(morph.progress)),
+                    radius: JGMetrics.sidebarPeekShadowRadius
+                )
+        }
+        .overlay(alignment: .trailing) {
+            if isDocked, !isFolded {
+                PaneResizeHandle(width: width, growsTowardLeading: false, set: model.setSidebarWidth)
             }
-            .background {
-                Rectangle()
-                    .fill(JGColor.bgPanel)
-                    .shadow(
-                        color: .black.opacity(isDocked || isCompact ? 0 : JGMetrics.sidebarPeekShadowOpacity),
-                        radius: JGMetrics.sidebarPeekShadowRadius
-                    )
+        }
+        .onContinuousHover(perform: hover)
+        // Files dragged over the strip's free part open it, to be dropped on a folder, an album or the Trash.
+        .onDrop(of: [.fileURL], isTargeted: Binding(get: { isDropTarget }, set: { isTargeted in
+            isDropTarget = isTargeted
+            if isTargeted, isFolded, !isDocked {
+                peek.open()
             }
-            .overlay(alignment: .trailing) {
-                if isDocked, !isCompact {
-                    PaneResizeHandle(width: width, growsTowardLeading: false, set: model.setSidebarWidth)
-                }
-            }
-            .onContinuousHover(perform: hover)
-            // Files dragged over the strip's free part open it, to be dropped on a folder, an album or the Trash.
-            .onDrop(of: [.fileURL], isTargeted: Binding(get: { isDropTarget }, set: { isTargeted in
-                isDropTarget = isTargeted
-                if isTargeted, isCompact, !isDocked {
-                    peek.open()
-                }
-            })) { _ in false }
+        })) { _ in false }
     }
 
     /// The pointer on the folded sidebar: resting under the top bar and the Show Sidebar button opens it; once open,

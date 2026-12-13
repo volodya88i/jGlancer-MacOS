@@ -94,7 +94,7 @@ final class SwipePager {
             return
         }
         isSettling = true
-        withAnimation(.easeOut(duration: JGMetrics.swipeSettleDuration)) {
+        withAnimation(JGMotion.curve(JGMetrics.swipeSettleDuration)) {
             offset = CGFloat(-direction) * width
         } completion: { [weak self] in
             guard let self else { return }

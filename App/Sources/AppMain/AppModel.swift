@@ -1,5 +1,6 @@
 import AppKit
 import Foundation
+import JGLyrics
 import JGModel
 import JGPlayback
 import JGScanner
@@ -50,8 +51,12 @@ final class AppModel {
     @ObservationIgnored let sizeMap = SizeMapModel()
     /// The daily look for a newer version (D-104).
     @ObservationIgnored private(set) lazy var updates = UpdateService(store: settingsStore)
+    /// The song texts' finder and the library store it remembers in.
+    @ObservationIgnored var lyricsFinderCache: (store: LibraryStore?, finder: LyricsFinder)?
     /// Split into Stems (D-97).
     @ObservationIgnored private(set) lazy var stems = makeStems()
+    @ObservationIgnored private(set) lazy var audioExport = AudioExportModel(isPersistent: AppPaths.dataOverride == nil)
+    @ObservationIgnored private(set) lazy var converter = makeConverter()
     /// The keyboard's media keys and Now Playing (D-92).
     @ObservationIgnored private(set) lazy var mediaKeys = MediaKeys(appModel: self)
     @ObservationIgnored private(set) lazy var actions = ActionPerformer(appModel: self, openWith: openWith)

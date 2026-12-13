@@ -112,12 +112,13 @@ struct MainView: View {
                         : nil
                 )
                 .padding(.bottom, JGSpacing.xl)
-                .transition(.opacity)
+                // Rises into place as it fades in (0.7.0, WIN-113); fades out where it is.
+                .transition(.asymmetric(insertion: .opacity.combined(with: .offset(y: JGMotion.waveRise)), removal: .opacity))
                 .id(toast.id)
             }
         }
         .animation(
-            systemReduceMotion || reduceMotionOverride ? nil : .easeOut(duration: JGMetrics.fadeDuration),
+            systemReduceMotion || reduceMotionOverride ? nil : JGMotion.curve(JGMotion.waveDuration),
             value: appModel.fileOps?.toast?.id
         )
     }
@@ -187,9 +188,20 @@ struct MainView: View {
         .sheet(item: Binding(get: { appModel.stems.request }, set: { appModel.stems.request = $0 })) { request in
             StemSplitSheet(stems: appModel.stems, songs: request.songs)
         }
+        .sheet(item: Binding(get: { appModel.audioExport.request }, set: { appModel.audioExport.request = $0 })) { request in
+            AudioExportSheet(model: appModel.audioExport, request: request) { tracks, folder in
+                appModel.exportAudio(request, tracks: tracks, into: folder)
+            }
+        }
+        .sheet(item: Binding(get: { appModel.converter.request }, set: { appModel.converter.request = $0 })) { request in
+            ConvertSheet(converter: appModel.converter, request: request)
+        }
         .overlay(alignment: .bottom) {
-            StemProgressCard(stems: appModel.stems)
-                .padding(.bottom, JGSpacing.xl + JGMetrics.statusBarHeight)
+            VStack(spacing: JGSpacing.s) {
+                ConvertProgressCard(converter: appModel.converter)
+                StemProgressCard(stems: appModel.stems)
+            }
+            .padding(.bottom, JGSpacing.xl + JGMetrics.statusBarHeight)
         }
         .sheet(item: Binding(get: { appModel.fileOps?.batchRenameRequest }, set: { appModel.fileOps?.batchRenameRequest = $0 })) {
             if let fileOps = appModel.fileOps {
@@ -322,16 +334,25 @@ private struct ViewMenuItems: View {
                 Text("as List", comment: "View menu: files in a Finder-style list")
             }
             .keyboardShortcut(shortcuts.keyboardShortcut(for: .asList))
+            Toggle(isOn: Binding(get: { library.state.viewMode == .columns }, set: {
+                if $0 {
+                    library.setViewMode(.columns)
+                }
+            })) {
+                Text("as Columns", comment: "View menu: folders and files in Finder-style columns")
+            }
+            .keyboardShortcut(shortcuts.keyboardShortcut(for: .asColumns))
             Divider()
             Toggle(isOn: Binding(get: { library.state.showNames }, set: { library.setShowNames($0) })) {
                 Text("Show Names", comment: "View menu: names under thumbnails")
             }
             .keyboardShortcut(shortcuts.keyboardShortcut(for: .showNames))
-            .disabled(library.state.viewMode == .list)
-            Toggle(isOn: Binding(get: { library.state.includeSubfolders }, set: { library.setIncludeSubfolders($0) })) {
+            .disabled(library.state.viewMode != .grid)
+            Toggle(isOn: Binding(get: { library.state.queriesSubfolders }, set: { library.setIncludeSubfolders($0) })) {
                 Text("Include Subfolders")
             }
             .keyboardShortcut(shortcuts.keyboardShortcut(for: .includeSubfolders))
+            .disabled(library.state.viewMode == .columns)
             Toggle(isOn: Binding(get: { !main.isSidebarCollapsed }, set: { main.setSidebarCollapsed(!$0) })) {
                 Text("Show Sidebar", comment: "View menu: the folders and albums on the left")
             }

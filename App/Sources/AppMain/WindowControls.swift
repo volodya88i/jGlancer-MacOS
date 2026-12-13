@@ -89,13 +89,23 @@ final class WindowControlsRoom {
     }
 }
 
-/// Installs `WindowControls` on the window that hosts it.
+/// The app's main window (the one scene `SceneID.main` shows), once it exists; set by `WindowControlsInstaller`, which
+/// only that window hosts.
+@MainActor
+enum MainWindow {
+    weak static var window: NSWindow?
+}
+
+/// Installs `WindowControls` on the window that hosts it, and records it as `MainWindow.window`.
 struct WindowControlsInstaller: NSViewRepresentable {
     final class Probe: NSView {
         private var controls: WindowControls?
 
         override func viewDidMoveToWindow() {
             super.viewDidMoveToWindow()
+            if let window {
+                MainWindow.window = window
+            }
             guard let window, controls == nil else { return }
             controls = WindowControls(window: window)
             // After SwiftUI's first layout of the window.

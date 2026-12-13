@@ -12,7 +12,7 @@ struct LibrarySettings: View {
     @State private var rootToRemove: RootFolder?
 
     var body: some View {
-        SettingsGroup(title: Text("Folders", comment: "Sidebar section label; shown in capitals")) {
+        SettingsGroup(number: 1, title: Text("Folders", comment: "Sidebar section label; shown in capitals")) {
             ForEach(appModel.library?.roots ?? [], id: \.id) { root in
                 HStack(spacing: JGSpacing.xs) {
                     Image(systemName: "externaldrive")
@@ -57,7 +57,7 @@ struct LibrarySettings: View {
             }
             .buttonStyle(.jg(.secondary))
         }
-        SettingsGroup(title: Text("Small Files", comment: "Settings group; shown in capitals")) {
+        SettingsGroup(number: 2, title: Text("Small Files", comment: "Settings group; shown in capitals")) {
             Picker(selection: Binding(
                 get: { appModel.settingsStore.settings.minFileKilobytes },
                 set: { kilobytes in appModel.settingsStore.update { $0.minFileKilobytes = kilobytes } }
@@ -71,7 +71,7 @@ struct LibrarySettings: View {
             }
             .fixedSize()
         }
-        SettingsGroup(title: Text("Image Sequences", comment: "Settings group; shown in capitals")) {
+        SettingsGroup(number: 3, title: Text("Image Sequences", comment: "Settings group; shown in capitals")) {
             SettingsToggle(
                 title: Text(
                     "Fold numbered frames (render_001…090) into one tile",
@@ -80,13 +80,13 @@ struct LibrarySettings: View {
                 isOn: appModel.settingsStore.settings.foldsSequences
             ) { isOn in appModel.settingsStore.update { $0.foldsSequences = isOn } }
         }
-        SettingsGroup(title: Text("Preview", comment: "Section label of the preview pane; shown in capitals")) {
+        SettingsGroup(number: 4, title: Text("Preview", comment: "Section label of the preview pane; shown in capitals")) {
             SettingsToggle(
                 title: Text("Show camera, codec and other details", comment: "Settings: extended facts in the preview pane"),
                 isOn: appModel.settingsStore.settings.previewDetails
             ) { isOn in appModel.settingsStore.update { $0.previewDetails = isOn } }
         }
-        SettingsGroup(title: Text("Thumbnail Cache", comment: "Settings group; shown in capitals")) {
+        SettingsGroup(number: 5, title: Text("Thumbnail Cache", comment: "Settings group; shown in capitals")) {
             HStack(spacing: JGSpacing.s) {
                 Picker(selection: Binding(
                     get: { appModel.settingsStore.settings.thumbnailCacheGigabytes },
@@ -118,7 +118,7 @@ struct LibrarySettings: View {
             }
         }
         .task { await refreshUsage() }
-        SettingsGroup(title: Text("Stem Splitting", comment: "Settings group; shown in capitals")) {
+        SettingsGroup(number: 6, title: Text("Stem Splitting", comment: "Settings group; shown in capitals")) {
             JGSegmented(
                 selection: Binding(get: { appModel.stems.usesFullModel }, set: { appModel.stems.usesFullModel = $0 }),
                 options: [
@@ -161,7 +161,7 @@ struct PlaybackSettings: View {
 
     var body: some View {
         let store = appModel.settingsStore
-        SettingsGroup(title: Text("Playback", comment: "Settings section")) {
+        SettingsGroup(number: 1, title: Text("Playback", comment: "Settings section")) {
             SettingsToggle(
                 title: Text("Play video and audio in Quick Preview", comment: "Settings: autoplay in Quick Preview"),
                 isOn: store.settings.autoplayInPreview
@@ -191,6 +191,20 @@ struct PlaybackSettings: View {
                 title: Text("Keep Pitch", comment: "Player: keep the pitch when the speed changes"),
                 isOn: appModel.playback.preservesPitch
             ) { isOn in appModel.tuning.setPreservesPitch(isOn) }
+        }
+        // D-133: the only place lrclib.net is allowed; what it is sent, said plainly.
+        SettingsGroup(number: 2, title: Text("Song Text", comment: "Settings group: song texts; shown in capitals")) {
+            SettingsToggle(
+                title: Text("Look for song texts on lrclib.net", comment: "Settings: song texts may be looked up online"),
+                isOn: store.settings.lyricsOnline == true
+            ) { isOn in store.update { $0.lyricsOnline = isOn } }
+            Text(
+                "Songs without a .lrc file or text in their tags send their title, artist, album and length to lrclib.net. No account.",
+                comment: "Settings: what looking up song texts sends"
+            )
+            .jgTextStyle(.body)
+            .foregroundStyle(JGColor.textTertiary)
+            .fixedSize(horizontal: false, vertical: true)
         }
     }
 }

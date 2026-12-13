@@ -21,8 +21,8 @@ struct AddingFoldersCard: View {
             }
             .padding(JGSpacing.m)
             .frame(width: JGMetrics.addingCardWidth)
-            .jgPanelBackground(JGColor.bgRaised, in: JGShape(.medium))
-            .overlay(JGShape(.medium).strokeBorder(JGColor.lineHair, lineWidth: JGMetrics.outlineWidth))
+            .jgPanelBackground(JGColor.bgRaised, in: JGShape(.large))
+            .overlay(JGShape(.large).strokeBorder(JGColor.lineHair, lineWidth: JGMetrics.outlineWidth))
             .shadow(color: .black.opacity(JGMetrics.toastShadowOpacity), radius: JGMetrics.toastShadowRadius)
             .padding(.bottom, JGSpacing.xl)
         }

@@ -21,10 +21,12 @@ struct LibraryView: View {
     var sizeMap: SizeMapModel?
     @Environment(\.accessibilityReduceMotion) private var systemReduceMotion
     @Environment(\.reduceMotionOverride) private var reduceMotionOverride
-    /// The sidebar panel (D-128): at its full width (docked, or out over the files) or the strip; and whether the files
-    /// leave it its full width. Unfolding, the panel opens first and the files make room when it is out.
+    /// The sidebar panel (D-128): going to its full width (docked, or out over the files) or to the strip; whether the
+    /// files leave it its full width; whether its pinned folders and subfolders are there. Unfolding, the panel opens
+    /// first and the files make room when it is out; folding, the rows the strip has not go once it has settled.
     @State private var isPanelOpen = true
     @State private var reservesSidebar = true
+    @State private var showsOpenRows = true
 
     var body: some View {
         // The mini player spans the whole window under the sidebar, the panes and the preview, as on Windows; the side
@@ -47,7 +49,7 @@ struct LibraryView: View {
         }
         .onChange(of: peek.isOpen) { _, isOpen in
             if model.isSidebarCollapsed {
-                animate { isPanelOpen = isOpen }
+                setPanelOpen(isOpen)
             }
         }
         .onChange(of: model.sidebarShowRequest) {
@@ -65,29 +67,45 @@ struct LibraryView: View {
             if animated {
                 peek.suppressUntilExit()
             }
-            animate(animated) { isPanelOpen = peek.isOpen }
+            setPanelOpen(peek.isOpen, animated: animated)
             return
         }
         peek.close()
         guard animated, !isPanelOpen, !reduceMotion else {
-            isPanelOpen = true
+            setPanelOpen(true, animated: false)
             reservesSidebar = true
             return
         }
-        withAnimation(sidebarSpring) {
-            isPanelOpen = true
-        } completion: {
+        setPanelOpen(true) {
             if !model.isSidebarCollapsed {
                 reservesSidebar = true
             }
         }
     }
 
-    private func animate(_ animated: Bool = true, _ change: () -> Void) {
-        if animated, !reduceMotion {
-            withAnimation(sidebarSpring, change)
-        } else {
-            change()
+    /// Sets the fold going toward the unfolded panel or the strip (the spring keeps its speed when it turns back).
+    /// Opening, the pinned folders and subfolders come back first, at no height; folded, they go once it has settled.
+    private func setPanelOpen(_ open: Bool, animated: Bool = true, then done: @escaping () -> Void = {}) {
+        if open, !showsOpenRows {
+            var still = Transaction()
+            still.disablesAnimations = true
+            withTransaction(still) { showsOpenRows = true }
+        }
+        let settled = {
+            if !isPanelOpen {
+                showsOpenRows = false
+            }
+            done()
+        }
+        guard animated, !reduceMotion else {
+            isPanelOpen = open
+            settled()
+            return
+        }
+        withAnimation(sidebarSpring, completionCriteria: .removed) {
+            isPanelOpen = open
+        } completion: {
+            settled()
         }
     }
 
@@ -154,9 +172,8 @@ struct LibraryView: View {
         }
         .overlay(alignment: .leading) {
             SidebarPanel(
-                model: model, target: (isSecondPaneActive ? secondPane : nil) ?? model, isCompact: !isPanelOpen,
-                isDocked: columns.docked,
-                width: isPanelOpen ? (columns.docked ? columns.sidebar : columns.peek) : JGMetrics.sidebarStripWidth,
+                model: model, target: (isSecondPaneActive ? secondPane : nil) ?? model, openness: isPanelOpen ? 1 : 0,
+                isFolded: !isPanelOpen, showsOpenRows: showsOpenRows, isDocked: columns.docked,
                 contentWidth: columns.docked ? columns.sidebar : columns.peek, peek: peek
             )
         }

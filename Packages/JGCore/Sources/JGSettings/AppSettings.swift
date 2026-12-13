@@ -66,6 +66,15 @@ public struct AppSettings: Codable, Equatable, Sendable {
     public var quickPreviewOnTop = true
     /// The preview pane also lists camera, exposure, codecs and rates (always in Get Info).
     public var previewDetails = false
+    /// The audio player shows the song's text beside the cover (L; MAC-073).
+    public var showsLyrics = false
+    /// Settings → Playback → Song Text: song texts may be looked up on lrclib.net (D-133); nil until the user answers.
+    public var lyricsOnline: Bool?
+    /// Appearance → Effects: waves in the cover's colors behind songs, moved by the bass (MAC-074); in the Beauty look.
+    public var liveBackdrop = false
+    public var liveBackdropRate: LiveBackdropRate = .fps30
+    /// Appearance → Effects: the song's text, and the cover, turned in perspective (MAC-074).
+    public var lyricsPerspective: LyricsPerspective = .textAndCover
 
     /// Settings → General → Updates: ask GitHub for a newer version at most once a day (D-104).
     public var checksForUpdates = true
@@ -110,6 +119,13 @@ public struct AppSettings: Codable, Equatable, Sendable {
         minFileKilobytes = try container.decodeIfPresent(Int.self, forKey: .minFileKilobytes) ?? defaults.minFileKilobytes
         quickPreviewOnTop = try container.decodeIfPresent(Bool.self, forKey: .quickPreviewOnTop) ?? defaults.quickPreviewOnTop
         previewDetails = try container.decodeIfPresent(Bool.self, forKey: .previewDetails) ?? defaults.previewDetails
+        showsLyrics = try container.decodeIfPresent(Bool.self, forKey: .showsLyrics) ?? defaults.showsLyrics
+        lyricsOnline = try? container.decodeIfPresent(Bool.self, forKey: .lyricsOnline)
+        // Settings saved before it: the Beauty look gets it, as it would now.
+        liveBackdrop = try container.decodeIfPresent(Bool.self, forKey: .liveBackdrop) ?? (coverBackdrop && animatesGrid && swipeAnimation)
+        liveBackdropRate = (try? container.decodeIfPresent(LiveBackdropRate.self, forKey: .liveBackdropRate)) ?? defaults.liveBackdropRate
+        lyricsPerspective = (try? container.decodeIfPresent(LyricsPerspective.self, forKey: .lyricsPerspective))
+            ?? defaults.lyricsPerspective
         checksForUpdates = try container.decodeIfPresent(Bool.self, forKey: .checksForUpdates) ?? defaults.checksForUpdates
         lastUpdateCheck = try? container.decodeIfPresent(Date.self, forKey: .lastUpdateCheck)
         skippedVersion = try? container.decodeIfPresent(String.self, forKey: .skippedVersion)

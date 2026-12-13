@@ -26,6 +26,7 @@ public struct JGScrubber: NSViewRepresentable {
     private var animatesPlayhead = true
     private var wheelZooms = false
     private var animatesWaveform = false
+    private var onHover: ((JGScrubberHover?) -> Void)?
 
     public init(
         time: Double, duration: Double, waveform: JGWaveformPeaks? = nil, accessibilityLabel: String,
@@ -68,6 +69,7 @@ public struct JGScrubber: NSViewRepresentable {
         view.animatesPlayhead = animatesPlayhead
         view.wheelZooms = wheelZooms
         view.animatesWaveform = animatesWaveform
+        view.onHover = onHover
         if let liveTime {
             liveTime.attach(view)
             view.time = liveTime.seconds
@@ -79,6 +81,17 @@ public struct JGScrubber: NSViewRepresentable {
         if view.accessibilityLabel() != accessibilityLabel {
             view.setAccessibilityLabel(accessibilityLabel)
         }
+    }
+}
+
+/// Where the pointer rests over a scrubber: the time under it and its distance from the scrubber's leading edge.
+public struct JGScrubberHover: Equatable, Sendable {
+    public let seconds: Double
+    public let x: CGFloat
+
+    public init(seconds: Double, x: CGFloat) {
+        self.seconds = seconds
+        self.x = x
     }
 }
 
@@ -98,6 +111,14 @@ public extension JGScrubber {
     func animatesWaveform(_ animates: Bool) -> JGScrubber {
         var copy = self
         copy.animatesWaveform = animates
+        return copy
+    }
+
+    /// Hears where the pointer rests over the timeline (no button down) and nil when it leaves or a button goes down:
+    /// for the frame under the pointer above a video's bar (WIN-092).
+    func onHover(_ action: ((JGScrubberHover?) -> Void)?) -> JGScrubber {
+        var copy = self
+        copy.onHover = action
         return copy
     }
 

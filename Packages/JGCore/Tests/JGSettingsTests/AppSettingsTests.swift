@@ -66,4 +66,31 @@ struct AppSettingsTests {
         #expect(!UpdatePolicy.offer(latest: newer, installed: installed, skipped: "0.5.1", manual: false))
         #expect(UpdatePolicy.offer(latest: newer, installed: installed, skipped: "0.5.1", manual: true))
     }
+
+    @Test func songTextIsOffAndUnaskedUntilChosen() throws {
+        let old = try JSONDecoder().decode(AppSettings.self, from: Data("{}".utf8))
+        #expect(!old.showsLyrics)
+        #expect(old.lyricsOnline == nil)
+        var chosen = AppSettings()
+        chosen.showsLyrics = true
+        chosen.lyricsOnline = false
+        let back = try JSONDecoder().decode(AppSettings.self, from: JSONEncoder().encode(chosen))
+        #expect(back.showsLyrics)
+        #expect(back.lyricsOnline == false)
+    }
+
+    @Test func theLiveBackdropBelongsToTheBeautyLook() throws {
+        var settings = AppSettings()
+        AppearancePreset.beauty.apply(to: &settings)
+        #expect(settings.liveBackdrop)
+        settings.liveBackdropRate = .fps60
+        let back = try JSONDecoder().decode(AppSettings.self, from: JSONEncoder().encode(settings))
+        #expect(back.liveBackdrop && back.liveBackdropRate == .fps60 && back.lyricsPerspective == .textAndCover)
+        #expect(AppearancePreset.matching(back) == .beauty)
+        // Saved in the Beauty look before the backdrop existed: it comes on.
+        let old = try JSONDecoder().decode(
+            AppSettings.self, from: Data(#"{"coverBackdrop":true,"animatesGrid":true,"swipeAnimation":true}"#.utf8)
+        )
+        #expect(old.liveBackdrop)
+    }
 }

@@ -32,12 +32,14 @@ final class SettingsStore {
 
     private static func configureTokens(for settings: AppSettings) {
         JGTheme.set(isBlack: settings.theme == .black, accent: JGAccent.parse(settings.accentColor))
+        JGMotion.isReducedByApp = settings.reduceMotion
     }
 
     func update(_ change: (inout AppSettings) -> Void) {
         let old = settings
         change(&settings)
         guard settings != old else { return }
+        JGMotion.isReducedByApp = settings.reduceMotion
         if isPersistent, let data = try? JSONEncoder().encode(settings) {
             UserDefaults.standard.set(data, forKey: Self.key)
         }
@@ -124,6 +126,7 @@ private struct AppSettingsEnvironment: ViewModifier {
             .environment(\.appSettings, store.settings)
             .environment(\.settingsStore, store)
             .environment(\.reduceMotionOverride, store.settings.reduceMotion)
+            .environment(\.jgReducesMotion, store.settings.reduceMotion)
             .environment(\.jgThemeRevision, JGTheme.current.revision)
             .environment(\.jgFrostedGlass, store.settings.frostedGlass)
     }

@@ -111,8 +111,8 @@ struct FolderIconPicker: View {
                 .font(.system(size: JGTextStyle.body.size + 2))
                 .foregroundStyle(isCurrent ? JGColor.textPrimary : JGColor.textSecondary)
                 .frame(width: JGMetrics.controlHeight, height: JGMetrics.controlHeight)
-                .background(isCurrent ? JGColor.bgRaised : JGColor.bgPanel, in: JGShape(.small))
-                .contentShape(JGShape(.small))
+                .background(isCurrent ? JGColor.bgRaised : JGColor.bgPanel, in: JGShape(.medium))
+                .contentShape(JGShape(.medium))
         }
         .buttonStyle(.plain)
         .accessibilityLabel(Text(verbatim: name))

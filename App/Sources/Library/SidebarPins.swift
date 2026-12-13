@@ -3,7 +3,8 @@ import JGModel
 import SwiftUI
 
 /// The PINNED section at the top of the sidebar (D-87), hidden while nothing is pinned: a pin, the folder's name,
-/// its path as a tooltip; a click shows the folder. The menu: Unpin, Show in Finder.
+/// its path as a tooltip; a click shows the folder. The menu: Unpin, Show in Finder. The strip has no pinned folders:
+/// the section closes with the fold (D-128).
 struct SidebarPins: View {
     let model: LibraryModel
     /// The pane a click shows the folder in (D-89).
@@ -21,6 +22,7 @@ struct SidebarPins: View {
                 }
             }
             .padding(.bottom, JGSpacing.s)
+            .sidebarFoldAway()
         }
     }
 
@@ -40,8 +42,8 @@ struct SidebarPins: View {
         }
         .padding(.horizontal, JGSpacing.xs)
         .frame(height: JGMetrics.controlHeightCompact)
-        .background(isSelected ? JGColor.bgRaised : JGColor.bgPanel, in: JGShape(.small))
-        .contentShape(JGShape(.small))
+        .background(isSelected ? JGColor.bgRaised : JGColor.bgPanel, in: JGShape(.medium))
+        .contentShape(JGShape(.medium))
         .padding(.horizontal, JGSpacing.xs)
         .help(Text(verbatim: path))
         .onTapGesture { model.showPinned(folder, in: target) }

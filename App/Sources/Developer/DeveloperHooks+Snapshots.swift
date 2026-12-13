@@ -15,7 +15,8 @@ extension DeveloperHooks {
             window.contentView = NSHostingView(rootView: SettingsView(appModel: appModel, section: section)
                 .appSettings(appModel.settingsStore))
             window.orderFront(nil)
-            try? await Task.sleep(for: .milliseconds(500))
+            // Past the groups' wave (0.7.0).
+            try? await Task.sleep(for: .milliseconds(1200))
             snapshot(window, to: folder.appendingPathComponent("settings-\(index).png"))
             window.orderOut(nil)
         }
@@ -71,6 +72,8 @@ extension DeveloperHooks {
                 input: defaults.string(forKey: "JGSwipeInput") ?? "drag"
             )
         }
+        await runParityChecks(appModel, library)
+        await runSongChecks(appModel)
         if let folder = defaults.string(forKey: "JGSegmentCheck") {
             await SegmentCheck.run(appModel: appModel, window: mainWindow, folder: URL(fileURLWithPath: folder, isDirectory: true))
         }
@@ -93,6 +96,60 @@ extension DeveloperHooks {
                 _ = appModel.shortcuts.update { $0.assign(ActionShortcut("p", [.command, .control]), to: .togglePreview) }
             }
             await PreviewToggleCheck.run(library: library, shortcuts: appModel.shortcuts, window: mainWindow)
+        }
+    }
+
+    /// The song's text and the live backdrop: -JGLyricsCheck, -JGLiveCheck, -JGResizeCheck, -JGLinesTrace.
+    private static func runSongChecks(_ appModel: AppModel) async {
+        if defaults.bool(forKey: "JGLyricsCheck") {
+            await LyricsCheck.run(appModel: appModel)
+        }
+        if defaults.bool(forKey: "JGLiveCheck") {
+            await LiveBackdropCheck.run(appModel: appModel)
+        }
+        if let folder = defaults.string(forKey: "JGResizeCheck") {
+            await ResizeCheck.run(appModel: appModel, window: mainWindow, folder: URL(fileURLWithPath: folder, isDirectory: true))
+        }
+        if let file = defaults.string(forKey: "JGLinesTrace") {
+            await LinesTrace.run(appModel: appModel, file: URL(fileURLWithPath: file))
+        }
+    }
+
+    /// Checks of what came from the Windows version: -JGNowPlayingCheck, -JGListDropCheck, -JGReopenCheck,
+    /// -JGScrubFrameCheck, -JGTileScrubCheck, -JGLiveTextCheck, -JGAudioExportCheck, -JGConvertCheck.
+    private static func runParityChecks(_ appModel: AppModel, _ library: LibraryModel) async {
+        if defaults.bool(forKey: "JGColumnsCheck") {
+            await ColumnsCheck.run(library: library, window: mainWindow)
+        }
+        if let folder = defaults.string(forKey: "JGConvertCheck"), let files = defaults.string(forKey: "JGAddFolder") {
+            await ConvertCheck.run(
+                appModel: appModel, files: URL(fileURLWithPath: files, isDirectory: true), output: URL(
+                    fileURLWithPath: folder,
+                    isDirectory: true
+                )
+            )
+        }
+        if let folder = defaults.string(forKey: "JGAudioExportCheck") {
+            await AudioExportCheck.run(appModel: appModel, output: URL(fileURLWithPath: folder, isDirectory: true))
+        }
+        if defaults.bool(forKey: "JGLiveTextCheck") {
+            await LiveTextCheck.run(appModel: appModel, window: mainWindow)
+        }
+        if let folder = defaults.string(forKey: "JGTileScrubCheck") {
+            await TileScrubCheck.run(window: mainWindow, folder: URL(fileURLWithPath: folder, isDirectory: true))
+        }
+        if let folder = defaults.string(forKey: "JGScrubFrameCheck") {
+            await ScrubFrameCheck.run(appModel: appModel, window: mainWindow, folder: URL(fileURLWithPath: folder, isDirectory: true))
+        }
+        if defaults.bool(forKey: "JGNowPlayingCheck") {
+            await NowPlayingCheck.run(appModel, library: library)
+        }
+        if defaults.bool(forKey: "JGListDropCheck") {
+            await ListDropCheck.run(library, window: mainWindow)
+        }
+        if defaults.bool(forKey: "JGReopenCheck") {
+            // Apart from the window's task: the check closes the window.
+            Task { await ReopenCheck.run(appModel, library: library) }
         }
     }
 

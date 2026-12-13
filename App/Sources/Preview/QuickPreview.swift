@@ -246,7 +246,7 @@ struct QuickPreviewView: View {
                         .allowsHitTesting(barsShown)
                 }
                 .background(JGColor.bgMedia)
-                .animation(reducesMotion ? nil : .easeOut(duration: JGMetrics.fadeDuration), value: barsShown)
+                .animation(reducesMotion ? nil : JGMotion.curve(JGMetrics.fadeDuration), value: barsShown)
                 .onContinuousHover { phase in
                     switch phase {
                     case .active: showBars()

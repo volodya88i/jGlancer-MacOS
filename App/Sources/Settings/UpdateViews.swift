@@ -9,7 +9,7 @@ struct UpdateSettings: View {
     let store: SettingsStore
 
     var body: some View {
-        SettingsGroup(title: Text("Updates", comment: "Settings group; shown in capitals")) {
+        SettingsGroup(number: 2, title: Text("Updates", comment: "Settings group; shown in capitals")) {
             SettingsToggle(
                 title: Text("Look for a newer version once a day", comment: "Settings: the daily update check"),
                 isOn: store.settings.checksForUpdates

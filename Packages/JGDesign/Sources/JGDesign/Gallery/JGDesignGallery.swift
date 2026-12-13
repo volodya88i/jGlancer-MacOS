@@ -191,7 +191,7 @@ struct JGTokenSheet: View {
     @ViewBuilder
     private func specimen(for style: JGTextStyle) -> some View {
         switch style {
-        case .display, .heading:
+        case .display, .heading, .lyric:
             JGAccentText(attributed: Self.specimen)
                 .jgTextStyle(style)
                 .foregroundStyle(JGColor.textPrimary)

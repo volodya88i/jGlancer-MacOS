@@ -5,7 +5,10 @@ import JGModel
 public extension LibraryStore {
     /// Adds a library root and its top folder row. Never touches files.
     ///
-    /// - Parameter path: absolute path with symlinks resolved.
+    /// - Parameters:
+    ///   - path: absolute path with symlinks resolved.
+    ///   - absorbContained: library roots inside `path` become part of the new root instead of refusing it (WIN-105):
+    ///     their folder rows move under it, so their files keep their ids (and flags, albums, details, thumbnails).
     /// - Throws: `StoreError.rootAlreadyExists` or `.rootOverlapsExisting`.
     func addRoot(
         path: String,
@@ -13,16 +16,22 @@ public extension LibraryStore {
         volumeUUID: String? = nil,
         isRecursive: Bool = true,
         isWatched: Bool = true,
+        absorbContained: Bool = false,
         now: Date = Date()
     ) async throws -> RootFolder {
         let path = Self.normalized(path)
         return try await writer.write { db in
-            for existing in try String.fetchAll(db, sql: "SELECT path FROM root_folder") {
-                if existing == path {
+            var contained: [RootRecord] = []
+            for existing in try RootRecord.fetchAll(db) {
+                if existing.path == path {
                     throw StoreError.rootAlreadyExists(path: path)
                 }
-                if path.hasPrefix(existing + "/") || existing.hasPrefix(path + "/") {
-                    throw StoreError.rootOverlapsExisting(path: path, existing: existing)
+                if Self.isInside(path, existing.path) {
+                    throw StoreError.rootOverlapsExisting(path: path, existing: existing.path)
+                }
+                if Self.isInside(existing.path, path) {
+                    guard absorbContained else { throw StoreError.rootOverlapsExisting(path: path, existing: existing.path) }
+                    contained.append(existing)
                 }
             }
             var root = RootRecord(
@@ -36,8 +45,40 @@ public extension LibraryStore {
                 name: (path as NSString).lastPathComponent, state: AssetState.present.rawValue
             )
             try folder.insert(db)
+            for inner in contained {
+                try Self.absorb(db, rootID: rootID, rootPath: path, inner: inner)
+            }
             return root.model
         }
+    }
+
+    /// Makes root `inner`, which lies inside `rootPath`, part of root `rootID`: its folder rows move there under their
+    /// new relative paths (its top folder becomes an ordinary folder under the nearest folder above it), so its files
+    /// keep their ids; then the old root goes, with its folder icon.
+    private static func absorb(_ db: Database, rootID: Int64, rootPath: String, inner: RootRecord) throws {
+        guard let innerID = inner.id else { return }
+        let prefix = String(inner.path.dropFirst(rootPath == "/" ? 1 : rootPath.count + 1))
+        let parent = try ensureFolder(db, rootID: rootID, relativePath: (prefix as NSString).deletingLastPathComponent)
+        try db.execute(
+            sql: """
+            UPDATE folder SET
+              rel_path = CASE WHEN rel_path = '' THEN :prefix ELSE :prefix || '/' || rel_path END,
+              name = CASE WHEN parent_id IS NULL THEN :name ELSE name END,
+              parent_id = CASE WHEN parent_id IS NULL THEN :parent ELSE parent_id END,
+              root_id = :root
+            WHERE root_id = :inner
+            """,
+            arguments: [
+                "prefix": prefix, "name": (prefix as NSString).lastPathComponent, "parent": parent.id, "root": rootID,
+                "inner": innerID,
+            ]
+        )
+        try RootRecord.deleteOne(db, key: innerID)
+    }
+
+    /// Whether `path` lies inside `folder` (not the folder itself).
+    internal static func isInside(_ path: String, _ folder: String) -> Bool {
+        path.hasPrefix(folder == "/" ? "/" : folder + "/") && path != folder
     }
 
     /// All roots, in the order they were added.
@@ -68,7 +109,8 @@ public extension LibraryStore {
     }
 
     internal static func rootRecord(_ db: Database, id: Int64) throws -> RootRecord {
-        guard let root = try RootRecord.fetchOne(db, key: id) else { throw StoreError.rootNotFound(id: id) }
+        guard let root = try RootRecord.fetchOne(db.cachedStatement(sql: "SELECT * FROM root_folder WHERE id = ?"), arguments: [id])
+        else { throw StoreError.rootNotFound(id: id) }
         return root
     }
 

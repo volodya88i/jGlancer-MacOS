@@ -16,6 +16,34 @@ struct ReconcileTests {
         #expect(!second.hasChanges)
     }
 
+    @Test func aBatchOfFoldersIsRecordedInOneGoAndAllOrNothing() async throws {
+        let store = try LibraryStore.inMemory()
+        let root = try await store.addRoot(path: "/lib")
+        func listing(_ path: String, _ files: [ScannedFile], _ subdirectories: [String] = []) -> DirectoryScan {
+            DirectoryScan(rootID: root.id, relativePath: path, files: files, subdirectories: subdirectories, scannedAt: base)
+        }
+        let batch = [
+            listing("", [file("a.jpg")], ["2024"]),
+            listing("2024", [file("b.jpg"), file("c.jpg")], ["May"]),
+            listing("2024/May", [file("d.jpg")]),
+        ]
+        let results = try await store.applyDirectoryScans(batch, probe: FakeProbe())
+        #expect(results.map(\.added) == [1, 2, 1])
+        #expect(try await store.folders(rootID: root.id).map(\.relativePath).sorted() == ["", "2024", "2024/May"])
+        let again = try await store.applyDirectoryScans(batch, probe: FakeProbe())
+        #expect(again.map(\.unchanged) == [1, 2, 1])
+        // A listing of a root that is gone fails the whole batch: the folder listed before it is not recorded either.
+        await #expect(throws: StoreError.rootNotFound(id: root.id + 1)) {
+            try await store.applyDirectoryScans(
+                [listing("2025", [file("e.jpg")]), DirectoryScan(
+                    rootID: root.id + 1, relativePath: "", files: [], subdirectories: [], scannedAt: base
+                )],
+                probe: FakeProbe()
+            )
+        }
+        #expect(try await store.idsByName()["e.jpg"] == nil)
+    }
+
     @Test func modifiedFileIsUpdatedAndQueuedForMetadataAgain() async throws {
         let store = try LibraryStore.inMemory()
         let root = try await store.addRoot(path: "/lib")

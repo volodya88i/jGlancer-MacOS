@@ -59,6 +59,7 @@ struct AudioStageContent: View {
     let cover: MediaViewerModel.Cover
     let title: String
     let subtitle: String?
+    @Environment(\.audioTitleWidth) private var titleWidth
 
     var body: some View {
         VStack(spacing: JGSpacing.m) {
@@ -69,7 +70,7 @@ struct AudioStageContent: View {
                 lines(title: "\n", subtitle: " ").hidden()
                 lines(title: title, subtitle: subtitle)
             }
-            .frame(maxWidth: JGMetrics.readableTextWidth)
+            .frame(maxWidth: titleWidth)
         }
         .accessibilityElement(children: .combine)
     }
@@ -99,9 +100,9 @@ struct AudioStageContent: View {
                 .resizable()
                 .scaledToFit()
                 .frame(maxWidth: side, maxHeight: side)
-                .clipShape(JGShape(.medium))
+                .clipShape(JGShape(.large))
         case .none, .loading:
-            JGShape(.medium)
+            JGShape(.large)
                 .fill(JGColor.bgRaised)
                 .frame(width: side, height: side)
                 .overlay {
@@ -114,4 +115,9 @@ struct AudioStageContent: View {
                 .accessibilityHidden(true)
         }
     }
+}
+
+extension EnvironmentValues {
+    /// How wide the stage's title may be: the cover's width in perspective (MAC-077), else a readable line.
+    @Entry var audioTitleWidth: CGFloat = JGMetrics.readableTextWidth
 }

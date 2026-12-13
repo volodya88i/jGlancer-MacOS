@@ -19,7 +19,7 @@ extension GridController: NSDraggingSource {
             if next.type == .leftMouseUp {
                 if model.selection.selected.count > 1 {
                     model.selection.select(id)
-                    selectionDidChange()
+                    selectionDidChange(byPointer: true)
                 }
                 return
             }

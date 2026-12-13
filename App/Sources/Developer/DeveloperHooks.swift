@@ -13,6 +13,7 @@ import JGSettings
 /// - `-JGTileSide <points>`, `-JGSelect <count>`: tile size and a selection of the first items.
 /// - `-JGViewMode grid|list` (`-JGListExpand YES`: every folder row unfolded): the library's view (D-125).
 /// - `-JGSizeMap bottom|right`: shows the size map there (D-127).
+/// - `-JGLogFile <file>`: the checks' log lines also go to this file (for launches by `open`, see `log`).
 /// - `-JGSidebar docked|collapsed|peek`: the sidebar docked, folded into its strip, or out over the files (D-128).
 /// - `-JGSidebarSample YES` (`-JGRootIcon <emoji | sf:symbol | /path>`): two albums and the first folder's icon (D-129).
 /// - `-JGWindowWidth <points>`: the main window's width. `-JGSearch <text>` (`-JGSearchEverywhere YES`): a search.
@@ -56,6 +57,10 @@ import JGSettings
 /// - `-JGAddingCheck <folder>` (`-JGAddingSnapshot <png>`): adds a folder and logs its first scan's progress.
 /// - `-JGSequenceCheck <snapshot.png>`: unfolds the first image sequence, snapshots, folds it back (logged).
 /// - `-JGReflowCheck YES`: a tile-size change mid-glide and the anchor tile, logged (`ReflowCheck`).
+/// - Windows parity checks (docs/WIN_PARITY.md), each documented in its own file: `-JGScrubFrameCheck`,
+///   `-JGTileScrubCheck`, `-JGNowPlayingCheck`, `-JGListDropCheck`, `-JGLiveTextCheck`, `-JGAudioExportCheck`,
+///   `-JGConvertCheck`, `-JGColumnsCheck`, `-JGLyricsCheck`, `-JGLiveCheck`.
+/// - `-JGReopenCheck YES`: opens a video or song as Finder does, the window open, then closed (`ReopenCheck`).
 /// - `-JGSegmentCheck <folder>` with `-JGOpen`: segment selection, zoom, export and the drag's file in the open player (`SegmentCheck`).
 /// - `-JGSwipeCheck <folder>` (`-JGSwipeInput drag|trackpad`): a synthetic swipe in the open viewer, snapshotted.
 /// - `-JGFlagCheck YES` (with `-JGSelect N`): flags by ⌃1, the star filter, undo; logged. Test libraries only.

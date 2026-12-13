@@ -1,10 +1,14 @@
 import SwiftUI
 
-/// A segmented control in the app's accent (macOS's own takes the system accent, D-102): the chosen segment is an accent
-/// fill with `accent.on`, the others `text.secondary` on a `bg.raised` track.
+/// A segmented control (0.7.0, Windows WIN-111): a track with a `line.strong` hairline and 2 pt inside; the chosen
+/// choice sits on a `text.primary` fill in `bg.base` text, which glides to a new choice on the motion curve (at once
+/// under Reduce Motion). The others are `text.secondary`.
 public struct JGSegmented<Value: Hashable>: View {
     @Binding private var selection: Value
     private let options: [(Value, Text)]
+    @Namespace private var chosen
+    @Environment(\.accessibilityReduceMotion) private var systemReduceMotion
+    @Environment(\.jgReducesMotion) private var appReducesMotion
 
     public init(selection: Binding<Value>, options: [(Value, Text)]) {
         _selection = selection
@@ -15,22 +19,41 @@ public struct JGSegmented<Value: Hashable>: View {
         HStack(spacing: 0) {
             ForEach(options, id: \.0) { value, title in
                 let isOn = value == selection
-                Button { selection = value } label: {
+                Button {
+                    withAnimation(glide) { selection = value }
+                } label: {
                     title
                         .jgTextStyle(.button)
                         .lineLimit(1)
-                        .foregroundStyle(isOn ? JGColor.accentOn : JGColor.textSecondary)
+                        .foregroundStyle(isOn ? JGColor.bgBase : JGColor.textSecondary)
                         .padding(.horizontal, JGSpacing.s)
-                        .frame(height: JGMetrics.controlHeightCompact)
-                        .background(isOn ? AnyShapeStyle(JGColor.accent) : AnyShapeStyle(.clear), in: JGShape(.small))
-                        .contentShape(JGShape(.small))
+                        .frame(height: JGMetrics.controlHeightCompact - 2 * Self.inset)
+                        .background {
+                            if isOn {
+                                RoundedRectangle(cornerRadius: JGMetrics.segmentRadius, style: .continuous)
+                                    .fill(JGColor.textPrimary)
+                                    .matchedGeometryEffect(id: "chosen", in: chosen)
+                            }
+                        }
+                        .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
                 .accessibilityAddTraits(isOn ? .isSelected : [])
             }
         }
-        .background(JGColor.bgRaised, in: JGShape(.small))
+        .padding(Self.inset)
+        .overlay(JGShape(.medium).strokeBorder(JGColor.lineStrong, lineWidth: JGMetrics.outlineWidth))
         .fixedSize()
+    }
+
+    /// The chosen fill's move to a new choice; none under Reduce Motion.
+    private var glide: Animation? {
+        systemReduceMotion || appReducesMotion || JGMotion.isReducedByApp ? nil : JGMotion.curve(JGMotion.glideDuration)
+    }
+
+    /// The outline and the gap inside it.
+    private static var inset: CGFloat {
+        JGMetrics.outlineWidth + JGSpacing.xxs / 2
     }
 }
 

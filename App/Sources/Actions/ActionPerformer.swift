@@ -2,6 +2,7 @@ import AppKit
 import JGActions
 import JGModel
 import JGStore
+import JGThumbs
 import UniformTypeIdentifiers
 
 /// Runs the actions of the registry (docs/ARCHITECTURE.md §15) and names them. Owned by the app model; the
@@ -42,8 +43,8 @@ final class ActionPerformer {
         }
         Task {
             switch id {
-            case .splitStems:
-                await appModel?.requestStemSplit(target)
+            case .splitStems, .exportAudio, .convert:
+                await appModel?.requestMaking(id, from: target)
             case .open, .quickPreview, .playInMiniPlayer, .compare:
                 await performOpening(id, on: target)
             case .editInPrimaryApp:
@@ -54,7 +55,7 @@ final class ActionPerformer {
                         NSSound.beep()
                     }
                 }
-            case .getInfo, .revealInFinder, .copyPath, .copy:
+            case .getInfo, .revealInFinder, .copyPath, .copy, .copyText:
                 await performFileAction(id, on: target)
             case .moveTo, .copyTo, .rename, .moveToTrash:
                 await performFileOperation(id, on: target)
@@ -131,7 +132,7 @@ final class ActionPerformer {
         }
     }
 
-    /// Get Info, Reveal in Finder and the clipboard.
+    /// Get Info, Reveal in Finder and the pasteboard (Copy Path, Copy, Copy Text).
     private func performFileAction(_ id: ActionID, on target: ActionTarget) async {
         switch id {
         case .getInfo:
@@ -146,9 +147,36 @@ final class ActionPerformer {
             let urls = await target.urls()
             NSPasteboard.general.clearContents()
             NSPasteboard.general.writeObjects(urls.map { $0 as NSURL })
+        case .copyText:
+            await copyText(target)
         default:
             break
         }
+    }
+
+    /// Copy Text (WIN-094): the photo's text onto the pasteboard, a line per line, and a toast saying how it went.
+    private func copyText(_ target: ActionTarget) async {
+        guard let url = await target.urls().first else { return }
+        // The first reading after installing (or a macOS update) prepares Vision's models: it can take many seconds.
+        let reading = Task { [weak self] in
+            try? await Task.sleep(for: .seconds(0.5))
+            guard !Task.isCancelled else { return }
+            self?.fileOps?.showMessage(String(localized: "Reading the text…", comment: "Toast while Copy Text reads a photo"))
+        }
+        defer { reading.cancel() }
+        let message: String
+        do {
+            let lines = try await PhotoTextReader.lines(in: url)
+            NSPasteboard.general.clearContents()
+            NSPasteboard.general.setString(lines.joined(separator: "\n"), forType: .string)
+            message = String(localized: "Copied \(lines.count) lines of text", comment: "Toast after Copy Text")
+        } catch PhotoTextReader.Failure.noText {
+            message = String(localized: "No text found in this photo", comment: "Toast after Copy Text")
+        } catch {
+            message = String(localized: "Can't read this photo", comment: "Toast after Copy Text")
+        }
+        reading.cancel()
+        fileOps?.showMessage(message)
     }
 
     /// Move to… / Copy to… into `folder` (nil: choose one).
@@ -208,7 +236,7 @@ final class ActionPerformer {
         switch id {
         case .open: String(localized: "Open", comment: "Action: open the file")
         case .quickPreview: String(localized: "Quick Preview", comment: "Accessibility label of the Quick Preview window")
-        case .playInMiniPlayer, .compare, .splitStems: openingTitle(for: id)
+        case .playInMiniPlayer, .compare, .splitStems, .exportAudio, .convert: openingTitle(for: id)
         case .openWith: String(localized: "Open With", comment: "Menu of other apps that can open the file")
         case .editInPrimaryApp: editTitle(target)
         case .getInfo: String(localized: "Get Info", comment: "Action")
@@ -224,6 +252,7 @@ final class ActionPerformer {
         switch id {
         case .addToAlbum, .removeFromAlbum, .setAlbumCover: albumTitle(for: id)
         case .setFolderIcon: String(localized: "Use as Folder Icon", comment: "Action: the photo becomes its library folder's icon")
+        case .copyText: String(localized: "Copy Text", comment: "Action: copies the text in the photo")
         case .flag: String(localized: "Flag", comment: "Menu of flag colors")
         case .moveTo: String(localized: "Move to…", comment: "Action")
         case .copyTo: String(localized: "Copy to…", comment: "Action")
@@ -237,6 +266,8 @@ final class ActionPerformer {
         switch id {
         case .compare: String(localized: "Compare", comment: "Action: two photos side by side")
         case .splitStems: String(localized: "Split into Stems…", comment: "Action: separates a song into vocals, drums, bass…")
+        case .exportAudio: String(localized: "Export Audio…", comment: "Action: saves a video's sound tracks as audio files")
+        case .convert: String(localized: "Convert…", comment: "Action: photos, videos and songs into other formats")
         default: String(localized: "Play in Mini Player", comment: "Action: songs play in the bar at the bottom")
         }
     }

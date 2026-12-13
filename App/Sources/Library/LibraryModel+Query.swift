@@ -6,7 +6,7 @@ extension LibraryModel {
     var query: AssetQuery {
         let search = searchText.trimmingCharacters(in: .whitespacesAndNewlines)
         var scope: AssetQuery.Scope = state.albumID.map { .album(id: $0) }
-            ?? state.folderID.map { .folder(id: $0, includeSubfolders: state.includeSubfolders) } ?? .library
+            ?? state.folderID.map { .folder(id: $0, includeSubfolders: state.queriesSubfolders) } ?? .library
         if !search.isEmpty, searchEverywhere {
             scope = .library
         }
@@ -100,10 +100,14 @@ extension LibraryModel {
         reloadQuery()
     }
 
-    /// Grid or list (D-125).
+    /// Grid, list (D-125) or columns (WIN-106); the query reloads when the columns change whether subfolders are in it.
     func setViewMode(_ mode: LibraryViewState.ViewMode) {
         guard mode != state.viewMode else { return }
+        let queried = state.queriesSubfolders
         updateState { $0.viewMode = mode }
+        if state.queriesSubfolders != queried {
+            reloadQuery()
+        }
     }
 
     func setListRowHeight(_ height: Double) {

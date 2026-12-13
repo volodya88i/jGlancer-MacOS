@@ -85,6 +85,16 @@ public final class ScrubberView: NSView {
     var scrubTime: Double = 0
     /// The segment end being dragged.
     var draggedEdge: JGSegmentEdge?
+    /// Hears where the pointer rests over the timeline, nil when it leaves or a button goes down (WIN-092).
+    var onHover: ((JGScrubberHover?) -> Void)? {
+        didSet {
+            if (onHover == nil) != (oldValue == nil) {
+                updateTrackingAreas()
+            }
+        }
+    }
+
+    var hoverArea: NSTrackingArea?
 
     let trackLayer = CAShapeLayer()
     let playedLayer = CAShapeLayer()
@@ -172,7 +182,8 @@ public final class ScrubberView: NSView {
                 ? JGColor.lineStrong.nsColor.cgColor
                 : JGColor.textPrimary.nsColor.withAlphaComponent(JGMetrics.waveformUnplayedOpacity).cgColor
             playedLayer.fillColor = JGColor.textPrimary.nsColor.cgColor
-            playheadLayer.backgroundColor = JGColor.textPrimary.nsColor.cgColor
+            // What plays now is the one warm color (0.7.0, WIN-112).
+            playheadLayer.backgroundColor = JGColor.live.nsColor.cgColor
             bracketsLayer.fillColor = JGColor.accent.nsColor.cgColor
             outsideLayer.fillColor = JGColor.bgMedia.nsColor.withAlphaComponent(JGMetrics.segmentOutsideOpacity).cgColor
             segmentTint.backgroundColor = JGColor.accent.nsColor.withAlphaComponent(JGMetrics.segmentTintOpacity).cgColor
@@ -188,10 +199,19 @@ public final class ScrubberView: NSView {
         let shown = isScrubbing ? scrubTime : motion.time
         let width = JGMetrics.selectionEdgeWidth
         let x = duration > 0 ? x(of: min(max(shown, 0), duration)) : 0
-        // A plain track shows the position by its fill alone (W-99); a waveform has a thin playhead.
-        playheadLayer.isHidden = waveform == nil || x < -width || x > bounds.width
-        // As tall as the waveform, which fills the scrubber (D-111, D-112).
-        playheadLayer.frame = CGRect(x: x, y: 0, width: width, height: bounds.height)
+        if waveform == nil {
+            // A plain track: a `live` dot on the track at the position, inside the track's ends (0.7.0, WIN-112).
+            let side = min(JGMetrics.playheadDotSide, bounds.height)
+            let center = min(max(x + width / 2, side / 2), bounds.width - side / 2)
+            playheadLayer.isHidden = duration <= 0 || bounds.width < side
+            playheadLayer.frame = CGRect(x: center - side / 2, y: bounds.midY - side / 2, width: side, height: side)
+            playheadLayer.cornerRadius = side / 2
+        } else {
+            // As tall as the waveform, which fills the scrubber (D-111, D-112).
+            playheadLayer.isHidden = x < -width || x > bounds.width
+            playheadLayer.frame = CGRect(x: x, y: 0, width: width, height: bounds.height)
+            playheadLayer.cornerRadius = 0
+        }
         let filled = min(max(x + width / 2, 0), bounds.width)
         if waveform == nil {
             playedMask.frame = bounds

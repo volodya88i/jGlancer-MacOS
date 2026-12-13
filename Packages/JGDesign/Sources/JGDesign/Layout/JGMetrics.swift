@@ -2,13 +2,24 @@ import CoreGraphics
 
 /// Sizes, borders and shape (docs/DESIGN.md §5, §8).
 public enum JGMetrics {
-    /// Corner radii (continuous curves). Window corners are the system's.
-    /// Small: thumbnails, chips, badges. Medium: buttons, fields, segmented controls, menus.
-    /// Large: panels, floating windows, toasts.
-    public static let radiusSmall: CGFloat = 6
+    /// Corner radii (continuous curves; 0.7.0, Windows W-140). Window corners are the system's.
+    /// Small (4): thumbnails, chips, badges, small marks. Medium (8): buttons, fields, segmented controls, menus, rows.
+    /// Large (12): panels, cards, floating windows, toasts. Nested shapes take the outer radius less the gap between
+    /// them; only square icon buttons are circles.
+    public static let radiusSmall: CGFloat = 4
     public static let radiusMedium: CGFloat = 8
     public static let radiusLarge: CGFloat = 12
+    /// A list or column row: its 4-pt cover sits 2 pt inside it (outer = inner + gap).
+    public static let rowRadius: CGFloat = radiusSmall + 2
+    /// The chosen choice of a segmented control: the track's 8 less its 2-pt padding and 1-pt outline.
+    public static let segmentRadius: CGFloat = radiusMedium - 3
 
+    /// The `live` dot marking the position on a plain timeline (0.7.0).
+    public static let playheadDotSide: CGFloat = 10
+    /// How far the colored copies of a chromatic title stand off its text.
+    public static let chromaticOffset: CGFloat = 2
+    /// A primary button under the pointer (0.7.0).
+    public static let primaryHoverOpacity: Double = 0.88
     /// Compact control height.
     public static let controlHeightCompact: CGFloat = 28
     /// The key cap of a shortcut in Settings → Shortcuts.
@@ -28,6 +39,8 @@ public enum JGMetrics {
     public static let statusBarHeight: CGFloat = 36
     /// The floating status bubble at the bottom of a pane (D-116).
     public static let statusBubbleHeight: CGFloat = 28
+    /// The widest a problem in the status bubble runs before it is cut with "…" (its tooltip has it whole).
+    public static let statusProblemMaxWidth: CGFloat = 520
 
     /// Library sidebar width.
     public static let sidebarWidth: CGFloat = 220
@@ -68,6 +81,19 @@ public enum JGMetrics {
     public static let miniPlayerTextWidth: CGFloat = 200
     public static let miniPlayerTextMinWidth: CGFloat = 110
     public static let miniPlayerScrubberMinWidth: CGFloat = 160
+    /// The frame above a video's seek bar under the pointer (WIN-092): fits this box, the video's shape.
+    public static let scrubFrameMaxWidth: CGFloat = 200
+    public static let scrubFrameMaxHeight: CGFloat = 140
+    /// The pointer rests this long before the exact frame replaces the keyframe shown while it moves.
+    public static let scrubFrameExactDelay: Double = 0.12
+    /// The frame reader stays open this long after the pointer leaves the bar (a quick return reads at once).
+    public static let scrubFrameKeepOpen: Double = 2
+    /// The pointer rests this long on a video's tile before moving across it scrubs the video (WIN-093).
+    public static let tileScrubDelay: Double = 0.2
+    /// The bar along a scrubbed tile's picture, where its frame is in the video (WIN-096).
+    public static let tileScrubBarHeight: CGFloat = 4
+    /// A photo is shown this long before its text is read for Live Text (paging quickly reads nothing; WIN-097).
+    public static let liveTextDelay: Double = 0.4
     /// The card listing folders being added (D-85).
     public static let addingCardWidth: CGFloat = 360
     public static let toastSeconds: Double = 6
@@ -116,6 +142,9 @@ public enum JGMetrics {
     public static let listGlyphSize: CGFloat = 11
     /// Room between a list row's edges and its thumbnail, and between the thumbnail and the name.
     public static let listThumbnailInset: CGFloat = 3
+    /// The column view's columns (WIN-106): a new one's width, the narrowest a drag leaves.
+    public static let columnWidth: CGFloat = 240
+    public static let columnMinWidth: CGFloat = 140
     public static let tileSideDefault: Double = 160
     /// Height reserved under a tile for its name.
     public static let tileCaptionHeight: CGFloat = 22
@@ -141,6 +170,8 @@ public enum JGMetrics {
     /// The drop mark of a sidebar row: its fade and the strength of its accent wash (D-110).
     public static let dropMarkFadeDuration: Double = 0.15
     public static let dropWashOpacity: Double = 0.28
+    /// How long a drag rests on a folded folder row of the list before it unfolds (WIN-085).
+    public static let listDropUnfoldDelay: Double = 0.7
 
     /// Height of the audio player's waveform scrubber: the waveform fills it (D-112).
     public static let waveformHeight: CGFloat = 48

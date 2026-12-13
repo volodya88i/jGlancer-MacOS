@@ -18,6 +18,8 @@ final class PhotoScrollView: NSScrollView {
     var onContextMenu: (() -> NSMenu?)?
 
     private let imageView = PhotoImageView()
+    /// Text on the photo, selectable in place (WIN-097).
+    let liveText = LiveText()
     /// The animation of a GIF or animated PNG, drawn straight into `imageView` (no SwiftUI work per frame).
     private let animation = AnimatedImagePlayer()
     /// The still image last given by `display`, so a SwiftUI update does not put it back over a running animation.
@@ -35,6 +37,8 @@ final class PhotoScrollView: NSScrollView {
         super.init(frame: frame)
         contentView = CenteringClipView()
         documentView = imageView
+        liveText.view.frame = imageView.bounds
+        imageView.addSubview(liveText.view)
         hasVerticalScroller = false
         hasHorizontalScroller = false
         drawsBackground = false
@@ -70,6 +74,7 @@ final class PhotoScrollView: NSScrollView {
         if image !== still || isNewPhoto {
             still = image
             imageView.image = image
+            liveText.show(image, isNewPhoto: isNewPhoto)
         }
         guard newSize.width > 0, newSize.height > 0 else { return }
         if isNewPhoto || newSize != fullSize {

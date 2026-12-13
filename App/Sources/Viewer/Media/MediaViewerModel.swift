@@ -28,6 +28,8 @@ enum MediaCommand: Equatable {
     /// P: the frame on screen as a PNG next to the video; ⇧P: to the pasteboard (D-80).
     case saveFrame
     case copyFrame
+    /// L: the song's text beside the cover (the audio player, MAC-073); handled by the view.
+    case toggleLyrics
 }
 
 /// The video or audio viewer's state: the shared `PlaybackController` playing the files of one kind from one
@@ -69,6 +71,8 @@ final class MediaViewerModel {
     @ObservationIgnored var analysisTask: Task<Void, Never>?
     /// A one-line confirmation (a toast), set by the app.
     @ObservationIgnored var showMessage: ((String) -> Void)?
+    /// The song's text beside the cover.
+    @ObservationIgnored let lyrics = LyricsModel()
 
     /// The playhead's time, fed by the player outside SwiftUI.
     @ObservationIgnored let liveTime = JGLiveTime()
@@ -143,7 +147,7 @@ final class MediaViewerModel {
         case .next: playback.next()
         case let .step(frames): playback.step(frames: frames)
         case .speed, .resetSpeed, .volume, .toggleMute: adjust(command)
-        case .toggleFullScreen: break
+        case .toggleFullScreen, .toggleLyrics: break
         case .toggleSegment: toggleSegmentMode()
         case .saveFrame: saveFrame(copying: false)
         case .copyFrame: saveFrame(copying: true)

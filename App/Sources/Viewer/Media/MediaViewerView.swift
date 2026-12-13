@@ -22,15 +22,12 @@ struct MediaViewerView: View {
     @Environment(\.accessibilityReduceMotion) private var systemReduceMotion
     @Environment(\.reduceMotionOverride) private var reduceMotionOverride
 
-    private var reduceMotion: Bool {
-        systemReduceMotion || reduceMotionOverride
-    }
-
     @State private var hider = IdleHider()
     @State private var isPointerOnControls = false
     /// The audio player's top bar: shown, and whether the pointer keeps it so.
     @State private var isAudioBarVisible = true
     @State private var isPointerOnAudioBar = false
+    @State private var isPointerOnAudioControls = false
     @State private var isFullScreen = false
     @State private var filmstripReveal = FilmstripRevealer()
     @State private var pager = SwipePager()
@@ -38,6 +35,8 @@ struct MediaViewerView: View {
     @State private var backdropCover: CGImage?
     @State private var neighborCover: CGImage?
     @Environment(\.appSettings) private var settings
+    @Environment(\.settingsStore) private var settingsStore
+    @Environment(\.colorSchemeContrast) private var contrast
 
     private var playback: PlaybackController {
         model.playback
@@ -46,7 +45,12 @@ struct MediaViewerView: View {
     var body: some View {
         ZStack {
             Rectangle().fill(JGColor.bgMedia)
-            if model.kind == .audio {
+            if showsLiveBackdrop {
+                SongBackdrop(
+                    cover: backdropCover, url: model.current?.url, playback: playback,
+                    isRunning: playback.isPlaying && !reduceMotion, rate: settings.liveBackdropRate
+                )
+            } else if model.kind == .audio {
                 // The swiped-in song's cover blends in with the swipe (D-79).
                 CoverBackdropView(
                     cover: backdropCover, incoming: pager.neighbor == 0 ? nil : neighborCover,
@@ -73,7 +77,7 @@ struct MediaViewerView: View {
         }
         .ignoresSafeArea()
         .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { pager.width = $0 }
-        .onChange(of: settings.swipeAnimation && !reduceMotion, initial: true) { _, isAnimated in
+        .onChange(of: swipesWithAnimation, initial: true) { _, isAnimated in
             pager.isAnimated = isAnimated && model.kind == .audio
             pager.canPage = { [playback] in playback.queue.items.indices.contains(playback.queue.index + $0) }
             pager.page = { [playback] direction in
@@ -125,6 +129,7 @@ struct MediaViewerView: View {
                 await model.loadCover(for: item)
             }
         }
+        .environment(\.viewerGlassBlurs, !showsLiveBackdrop)
         .task(id: WaveformKey(item: model.current, videoWaveform: settings.videoWaveformStyle == .narrow)) {
             if let item = model.current {
                 await model.loadWaveform(for: item, video: settings.videoWaveformStyle == .narrow)
@@ -133,6 +138,14 @@ struct MediaViewerView: View {
         .task(id: model.current) {
             if let item = model.current {
                 await model.loadAnalysis(for: item)
+            }
+        }
+        .task(id: LyricsRequest(
+            url: model.kind == .audio && settings.showsLyrics ? model.current?.url : nil, online: settings.lyricsOnline,
+            hasTags: playback.info != nil, attempt: model.lyrics.attempt
+        )) {
+            if model.kind == .audio, settings.showsLyrics {
+                await model.loadLyrics(online: settings.lyricsOnline)
             }
         }
     }
@@ -167,7 +180,7 @@ struct MediaViewerView: View {
             .onHover { isPointerOnControls = $0 }
         }
         .opacity(model.isChromeVisible ? 1 : 0)
-        .animation(reduceMotion ? nil : .easeOut(duration: JGMetrics.fadeDuration), value: model.isChromeVisible)
+        .animation(reduceMotion ? nil : JGMotion.curve(JGMetrics.fadeDuration), value: model.isChromeVisible)
     }
 
     // MARK: Audio
@@ -178,24 +191,28 @@ struct MediaViewerView: View {
             topBar
                 .opacity(isAudioBarVisible ? 1 : 0)
                 .allowsHitTesting(isAudioBarVisible)
-                .animation(reduceMotion ? nil : .easeOut(duration: JGMetrics.fadeDuration), value: isAudioBarVisible)
+                .animation(reduceMotion ? nil : JGMotion.curve(JGMetrics.fadeDuration), value: isAudioBarVisible)
                 .onHover { isPointerOnAudioBar = $0 }
-            Spacer(minLength: JGSpacing.l)
-            if model.isFailed {
-                failure
-            } else {
-                AudioStage(model: model)
-                    // Clicks and drags go through to the surface underneath (swipes, double-click).
-                    .allowsHitTesting(false)
-                    .overlay {
-                        if pager.neighbor != 0 {
-                            SwipeNeighborAudio(model: model, index: playback.queue.index + pager.neighbor)
-                                .offset(x: CGFloat(pager.neighbor) * pager.width)
-                        }
+            AudioMiddle(
+                model: model, showsLyrics: settings.showsLyrics && !model.isFailed, reducesMotion: reduceMotion,
+                online: settings.lyricsOnline, onConsent: { answer in settingsStore?.update { $0.lyricsOnline = answer } },
+                stage: {
+                    if model.isFailed {
+                        failure
+                    } else {
+                        AudioStage(model: model)
+                            // Clicks and drags go through to the surface underneath (swipes, double-click).
+                            .allowsHitTesting(false)
+                            .overlay {
+                                if pager.neighbor != 0 {
+                                    SwipeNeighborAudio(model: model, index: playback.queue.index + pager.neighbor)
+                                        .offset(x: CGFloat(pager.neighbor) * pager.width)
+                                }
+                            }
+                            .offset(x: pager.offset)
                     }
-                    .offset(x: pager.offset)
-            }
-            Spacer(minLength: JGSpacing.l)
+                }
+            )
             FilmstripPanel(source: model, reveal: filmstripReveal)
             VStack(spacing: JGSpacing.m) {
                 // A hairline until the first peaks arrive, then the waveform fills in.
@@ -204,7 +221,12 @@ struct MediaViewerView: View {
                     segmentModel: model
                 )
                 .frame(height: settings.waveformStyle == .timeline ? JGMetrics.controlHeightCompact : JGMetrics.waveformHeight)
+                // The buttons fade with the top bar; the timeline above stays (WIN-132). Their place stays too.
                 PlaybackControls(model: model, isFullScreen: isFullScreen, onToggleFullScreen: toggleFullScreen)
+                    .opacity(isAudioBarVisible ? 1 : 0)
+                    .allowsHitTesting(isAudioBarVisible)
+                    .animation(reduceMotion ? nil : JGMotion.curve(JGMetrics.fadeDuration), value: isAudioBarVisible)
+                    .onHover { isPointerOnAudioControls = $0 }
             }
             .padding(.top, JGSpacing.s)
             .frame(maxWidth: JGMetrics.playerMaxWidth)
@@ -249,6 +271,10 @@ struct MediaViewerView: View {
     private func perform(_ command: MediaCommand) {
         if command == .toggleFullScreen {
             toggleFullScreen()
+        } else if command == .toggleLyrics {
+            if model.kind == .audio {
+                settingsStore?.update { $0.showsLyrics.toggle() }
+            }
         } else {
             model.perform(command)
         }
@@ -279,7 +305,7 @@ extension MediaViewerView {
         if model.kind == .audio {
             isAudioBarVisible = true
             hider.schedule(hidesCursor: false) {
-                if !isPointerOnAudioBar {
+                if !isPointerOnAudioBar, !isPointerOnAudioControls {
                     isAudioBarVisible = false
                 }
                 return false
@@ -295,6 +321,23 @@ extension MediaViewerView {
             model.isChromeVisible = false
             return true
         }
+    }
+}
+
+extension MediaViewerView {
+    private var reduceMotion: Bool {
+        systemReduceMotion || reduceMotionOverride
+    }
+
+    /// Songs swipe with an animation; with the song's text in perspective the song changes at once (WIN-130).
+    private var swipesWithAnimation: Bool {
+        let turnsText = settings.showsLyrics && settings.lyricsPerspective != .off && pager.width >= JGMetrics.lyricsWideWidth
+        return settings.swipeAnimation && !reduceMotion && !turnsText
+    }
+
+    /// Waves behind songs instead of the blurred cover (MAC-074); never under Increase Contrast.
+    private var showsLiveBackdrop: Bool {
+        model.kind == .audio && settings.liveBackdrop && contrast != .increased
     }
 }
 

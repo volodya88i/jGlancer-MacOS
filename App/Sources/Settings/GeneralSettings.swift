@@ -8,7 +8,7 @@ struct GeneralSettings: View {
     let updates: UpdateService
 
     var body: some View {
-        SettingsGroup(title: Text("Language", comment: "Settings group; shown in capitals")) {
+        SettingsGroup(number: 1, title: Text("Language", comment: "Settings group; shown in capitals")) {
             JGSegmented(
                 selection: Binding(get: { store.settings.language }, set: { language in store.update { $0.language = language } }),
                 options: [

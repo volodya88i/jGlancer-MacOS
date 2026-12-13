@@ -80,6 +80,11 @@ extension LibraryModel {
             self?.filesChanged()
             self?.follower?.filesChanged()
         }
+        indexer.onSkipped = { [weak self] rootID, report in
+            guard let self, let root = roots.first(where: { $0.id == rootID }) else { return }
+            let name = URL(fileURLWithPath: root.path).lastPathComponent
+            problem = .unreadable(folder: name, places: report.unreadable, count: report.unreadableDirectories)
+        }
     }
 
     /// Where a library folder is on disk.
@@ -123,5 +128,8 @@ extension LibraryModel {
         case alreadyInLibrary
         case overlapsLibraryFolder
         case folderUnavailable
+        /// A library folder's scan left folders out (WIN-104): the first places, relative to it ("" is the folder
+        /// itself), and how many there were.
+        case unreadable(folder: String, places: [String], count: Int)
     }
 }

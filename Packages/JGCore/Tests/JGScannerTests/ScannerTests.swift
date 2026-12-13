@@ -44,6 +44,75 @@ struct ScannerTests {
         #expect(!again.hasChanges)
     }
 
+    @Test func foldersWithoutAccessAreNamedAndTheRestIsScanned() async throws {
+        let folder = try TemporaryDirectory()
+        try folder.write("a.jpg")
+        try folder.write("Client A/Card 1/b.jpg")
+        try folder.write("Client A/Card 2/c.jpg")
+        try folder.write("Client A/Card 2/Deep/d.jpg")
+        try folder.write("Later/e.jpg")
+        let locked = folder.url.appendingPathComponent("Client A/Card 2").path
+        try FileManager.default.setAttributes([.posixPermissions: 0o000], ofItemAtPath: locked)
+        defer { try? FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: locked) }
+        let scanner = try LibraryScanner(store: LibraryStore.inMemory())
+        let (_, report) = try await scanner.addRoot(at: folder.url)
+        #expect(report.unreadableDirectories == 1)
+        #expect(report.unreadable == ["Client A/Card 2"])
+        #expect(try await ids(scanner).keys.sorted() == ["a.jpg", "b.jpg", "e.jpg"])
+    }
+
+    @Test func addingTheFolderAboveALibraryFolderTakesItIn() async throws {
+        let folder = try TemporaryDirectory()
+        try folder.write("Photos/a.jpg")
+        try folder.write("Photos/2024/b.jpg")
+        try folder.write("Clips/c.mov")
+        let scanner = try LibraryScanner(store: LibraryStore.inMemory())
+        _ = try await scanner.addRoot(at: folder.url.appendingPathComponent("Photos"))
+        let before = try await ids(scanner)
+        let (root, report) = try await scanner.addRoot(at: folder.url, absorbContained: true)
+        #expect(report.added == 1)
+        #expect(try await scanner.store.roots().map(\.id) == [root.id])
+        let after = try await ids(scanner)
+        #expect(after["a.jpg"] == before["a.jpg"])
+        #expect(after["b.jpg"] == before["b.jpg"])
+        #expect(after.keys.sorted() == ["a.jpg", "b.jpg", "c.mov"])
+        #expect(try await !scanner.scan(rootID: root.id).hasChanges)
+    }
+
+    @Test func aTreeOfManySmallFoldersIsRecordedInBatches() async throws {
+        let folder = try TemporaryDirectory()
+        let count = ListingBatch.maxFolders * 2 + 7
+        for index in 0 ..< count {
+            try folder.write("Event \(index / 10)/Card \(index)/\(index).jpg")
+        }
+        let scanner = try LibraryScanner(store: LibraryStore.inMemory())
+        let progress = ProgressLog()
+        let root = try await scanner.registerRoot(at: folder.url)
+        let report = try await scanner.scan(rootID: root.id) { progress.append($0) }
+        let folders = 1 + (count + 9) / 10 + count
+        #expect(report.directories == folders)
+        #expect(report.added == count)
+        #expect(report.unreadable.isEmpty)
+        #expect(try await ids(scanner).count == count)
+        // Progress is heard after each batch, not after every folder, and ends at the whole tree.
+        #expect(progress.values.count > 1 && progress.values.count < folders)
+        #expect(progress.values.last == ScanProgress(files: count, folders: folders))
+        #expect(try await !scanner.scan(rootID: root.id).hasChanges)
+    }
+
+    @Test func reportsMergeAndKeepTheFirstPlaces() {
+        var first = ScanReport()
+        var second = ScanReport()
+        for index in 0 ..< 15 {
+            first.skip("a/\(index)")
+            second.skip("b/\(index)")
+        }
+        first.merge(second)
+        #expect(first.unreadableDirectories == 30)
+        #expect(first.unreadable.count == ScanReport.unreadableKept)
+        #expect(first.unreadable.last == "b/4")
+    }
+
     @Test func renamesAndMovesOnDiskKeepAssetIDs() async throws {
         let fixture = try await setUp()
         let (folder, scanner, root) = (fixture.folder, fixture.scanner, fixture.root)
@@ -154,5 +223,19 @@ struct ScannerTests {
         #expect(local == Date(timeIntervalSince1970: 1_715_941_800))
         #expect(MetadataExtractor.parseEXIFDate("0000:00:00 00:00:00", offset: nil) == nil)
         #expect(MetadataExtractor.parseEXIFDate("garbage", offset: nil) == nil)
+    }
+}
+
+/// Progress values heard during a scan.
+private final class ProgressLog: @unchecked Sendable {
+    private let lock = NSLock()
+    private var heard: [ScanProgress] = []
+
+    var values: [ScanProgress] {
+        lock.withLock { heard }
+    }
+
+    func append(_ progress: ScanProgress) {
+        lock.withLock { heard.append(progress) }
     }
 }

@@ -13,18 +13,19 @@ struct OpenWithSettingsView: View {
         Text("Apps listed first in Open With. The starred one opens with ⌘⌥E.", comment: "Settings: Edit With explanation")
             .jgTextStyle(.body)
             .foregroundStyle(JGColor.textSecondary)
-        ForEach([MediaKind.photo, .video, .audio], id: \.self) { kind in
-            section(kind)
+        ForEach(Array([MediaKind.photo, .video, .audio].enumerated()), id: \.element) { index, kind in
+            section(kind, number: index + 1)
                 .padding(JGSpacing.m)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .background(JGColor.bgPanel, in: JGShape(.large))
                 .overlay(JGShape(.large).strokeBorder(JGColor.lineHair, lineWidth: JGMetrics.outlineWidth))
+                .jgWave(index)
         }
     }
 
-    private func section(_ kind: MediaKind) -> some View {
+    private func section(_ kind: MediaKind, number: Int) -> some View {
         VStack(alignment: .leading, spacing: JGSpacing.xs) {
-            JGSectionHeader(Self.kindName(kind))
+            JGSectionHeader(Self.kindName(kind), number: number)
             let apps = store.settings.apps(for: kind)
             let primary = store.settings.primary(for: kind)
             ForEach(apps, id: \.bundleID) { app in

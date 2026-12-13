@@ -6,6 +6,8 @@ import JGModel
 extension GridController {
     func mouseDown(_ event: NSEvent) {
         model.onInteraction?()
+        // A click, drag or marquee brings the thumbnail back (WIN-093).
+        endTileScrub()
         let point = collectionView.convert(event.locationInWindow, from: nil)
         let geometry = layout.currentGeometry()
         let modifiers = event.modifierFlags
@@ -21,13 +23,13 @@ extension GridController {
             // ⌥-double-click plays songs in the window's mini player (D-88).
             if event.clickCount == 2, modifiers.contains(.option), model.refs[index].kind == .audio {
                 model.selection.select(id)
-                selectionDidChange()
+                selectionDidChange(byPointer: true)
                 model.onPlayInMiniPlayer?(id)
                 return
             }
             if event.clickCount == 2, !modifiers.contains(.command), !modifiers.contains(.shift) {
                 model.selection.select(id)
-                selectionDidChange()
+                selectionDidChange(byPointer: true)
                 model.open(id)
                 return
             }
@@ -38,7 +40,7 @@ extension GridController {
             } else if !model.selection.contains(id) {
                 model.selection.select(id)
             }
-            selectionDidChange()
+            selectionDidChange(byPointer: true)
             if modifiers.isDisjoint(with: [.command, .shift]) {
                 trackDrag(from: event, item: id)
             }
@@ -57,7 +59,7 @@ extension GridController {
     /// Classic AppKit tracking loop: drag a rectangle (autoscrolling) until the mouse is released.
     private func trackMarquee(from start: CGPoint, adding: Bool) {
         model.selection.beginMarquee(adding: adding)
-        selectionDidChange()
+        selectionDidChange(byPointer: true)
         if marqueeLayer.superlayer == nil {
             collectionView.layer?.addSublayer(marqueeLayer)
         }
@@ -81,11 +83,11 @@ extension GridController {
             let ids = layout.currentGeometry().indices(intersecting: rect).filter { $0 < refs.count }.map { refs[$0].id }
             lastHit = ids.last
             model.selection.marquee(ids)
-            selectionDidChange()
+            selectionDidChange(byPointer: true)
         }
         marqueeLayer.isHidden = true
         model.selection.commitMarquee(focus: lastHit)
-        selectionDidChange()
+        selectionDidChange(byPointer: true)
     }
 
     func move(_ move: GridMove, extending: Bool) {
@@ -124,7 +126,7 @@ extension GridController {
         let id = model.refs[index].id
         if !model.selection.contains(id) {
             model.selection.select(id)
-            selectionDidChange()
+            selectionDidChange(byPointer: true)
         }
         guard let target = model.actionTarget(sample: rows[id]?.url) else { return nil }
         return model.makeContextMenu?(target)
@@ -135,9 +137,10 @@ extension GridController {
         selectionDidChange()
     }
 
-    func selectionDidChange() {
+    /// After the grid changed the selection; `byPointer` for a click, a marquee or a right-click, whose change fades.
+    func selectionDidChange(byPointer: Bool = false) {
         lastSelection = model.selection
-        refreshSelection()
+        refreshSelection(fading: byPointer)
     }
 
     func scrollToVisible(_ index: Int) {

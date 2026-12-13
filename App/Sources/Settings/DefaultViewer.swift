@@ -37,7 +37,7 @@ struct DefaultViewerSettings: View {
     @State private var working: Kind?
 
     var body: some View {
-        SettingsGroup(title: Text("Default Viewer", comment: "Settings group; shown in capitals")) {
+        SettingsGroup(number: 3, title: Text("Default Viewer", comment: "Settings group; shown in capitals")) {
             Text(
                 "Open these files from Finder in \(AppIdentity.name):",
                 comment: "Settings: default viewer; the argument is the app's name"

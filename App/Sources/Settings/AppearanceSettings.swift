@@ -11,7 +11,7 @@ struct AppearanceSettings: View {
     }
 
     var body: some View {
-        SettingsGroup(title: Text("Look", comment: "Settings: appearance preset; shown in capitals")) {
+        SettingsGroup(number: 1, title: Text("Look", comment: "Settings: appearance preset; shown in capitals"), boxed: false) {
             PresetCards(selected: AppearancePreset.matching(settings), isLarge: false) { preset in
                 store.update { preset.apply(to: &$0) }
             }
@@ -22,7 +22,7 @@ struct AppearanceSettings: View {
             }
         }
         AccentColorGroup(store: store)
-        SettingsGroup(title: Text("Effects", comment: "Settings group; shown in capitals")) {
+        SettingsGroup(number: 3, title: Text("Effects", comment: "Settings group; shown in capitals")) {
             SettingsToggle(
                 title: Text("Blurred cover behind audio", comment: "Settings: frosted cover art as the background of audio files"),
                 isOn: settings.coverBackdrop
@@ -47,19 +47,51 @@ struct AppearanceSettings: View {
                 store.update { $0.reduceMotion = isOn }
             }
         }
-        SettingsGroup(title: Text("Filmstrip", comment: "Settings group; shown in capitals")) {
+        SettingsGroup(number: 4, title: Text("Songs", comment: "Settings group: the audio player's effects; shown in capitals")) {
+            SettingsToggle(
+                title: Text("Live backdrop behind songs", comment: "Settings: waves in the cover's colors behind the audio player"),
+                isOn: settings.liveBackdrop
+            ) { isOn in store.update { $0.liveBackdrop = isOn } }
+            Text("Waves in the cover's colors that move with the song's bass.", comment: "Settings: what the live backdrop is")
+                .jgTextStyle(.body)
+                .foregroundStyle(JGColor.textTertiary)
+            if settings.liveBackdrop {
+                HStack(spacing: JGSpacing.s) {
+                    Text("Frame rate", comment: "Settings: how often the live backdrop draws").jgTextStyle(.body)
+                        .foregroundStyle(JGColor.textPrimary)
+                    segmented(\.liveBackdropRate, [
+                        (.fps15, Text(verbatim: "15")), (.fps30, Text(verbatim: "30")), (.fps60, Text(verbatim: "60")),
+                        (.screen, Text("Screen", comment: "Settings: the live backdrop draws at the screen's own rate")),
+                    ])
+                }
+            }
+            HStack(spacing: JGSpacing.s) {
+                Text("The song's text in perspective", comment: "Settings: song text and cover turned in perspective")
+                    .jgTextStyle(.body)
+                    .foregroundStyle(JGColor.textPrimary)
+                segmented(\.lyricsPerspective, [
+                    (.off, Text("Off", comment: "Settings: no perspective")),
+                    (.text, Text("Text", comment: "Settings: only the song's text in perspective")),
+                    (.textAndCover, Text("Text and Cover", comment: "Settings: the song's text and the cover in perspective")),
+                ])
+            }
+        }
+        SettingsGroup(number: 5, title: Text("Filmstrip", comment: "Settings group; shown in capitals")) {
             segmented(\.filmstripReveal, [
                 (.button, Text("Button", comment: "Settings: filmstrip shown and hidden by a button")),
                 (.automatic, Text("Automatic", comment: "Settings: filmstrip appears near the bottom edge")),
             ])
         }
-        SettingsGroup(title: Text("Kind Filters", comment: "Settings group: top bar video/photo/audio filters; shown in capitals")) {
+        SettingsGroup(
+            number: 6,
+            title: Text("Kind Filters", comment: "Settings group: top bar video/photo/audio filters; shown in capitals")
+        ) {
             segmented(\.kindFilterStyle, [
                 (.labels, Text("Words", comment: "Settings: kind filters as labelled chips")),
                 (.icons, Text("Icons", comment: "Settings: kind filters as icons")),
             ])
         }
-        SettingsGroup(title: Text("Theme", comment: "Settings group; shown in capitals")) {
+        SettingsGroup(number: 7, title: Text("Theme", comment: "Settings group; shown in capitals")) {
             segmented(\.theme, [
                 (.system, Text("System", comment: "Settings: follow the system")),
                 (.dark, Text("Dark", comment: "Settings: dark theme")),
@@ -67,7 +99,7 @@ struct AppearanceSettings: View {
                 (.light, Text("Light", comment: "Settings: light theme")),
             ])
         }
-        SettingsGroup(title: Text("Decor", comment: "Settings group; shown in capitals")) {
+        SettingsGroup(number: 8, title: Text("Decor", comment: "Settings group; shown in capitals")) {
             let crosshairs = Text("Crosshair marks on selected files", comment: "Settings: decor")
             SettingsToggle(title: crosshairs, isOn: settings.crosshairMarks) { isOn in
                 store.update { $0.crosshairMarks = isOn }

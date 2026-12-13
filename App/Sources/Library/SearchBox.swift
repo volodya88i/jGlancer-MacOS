@@ -65,7 +65,7 @@ struct SearchBox: View {
         .padding(.horizontal, JGSpacing.xs)
         .frame(minWidth: JGMetrics.searchFieldMinWidth, idealWidth: JGMetrics.searchFieldWidth, maxWidth: JGMetrics.searchFieldWidth)
         .frame(height: JGMetrics.controlHeightCompact)
-        .background(JGColor.bgRaised, in: JGShape(.small))
+        .background(JGColor.bgRaised, in: JGShape(.medium))
         .onChange(of: isFocused) { _, focused in
             if !focused, !model.isSearching {
                 isOpen = false

@@ -15,7 +15,7 @@ struct AccentColorGroup: View {
     }
 
     var body: some View {
-        SettingsGroup(title: Text("Accent Color", comment: "Settings group; shown in capitals")) {
+        SettingsGroup(number: 2, title: Text("Accent Color", comment: "Settings group; shown in capitals")) {
             HStack(spacing: JGSpacing.xxs) {
                 ForEach(JGAccent.presets, id: \.color) { preset in
                     swatch(preset.color, name: Self.name(preset.color))
@@ -80,6 +80,7 @@ struct AccentColorGroup: View {
 
     private static func name(_ color: UInt32) -> Text {
         switch color {
+        case JGAccent.lavender: Text("Lavender", comment: "Accent color")
         case 0x7A2CFF: Text("Purple", comment: "Accent color")
         case 0xFF2E93: Text("Pink", comment: "Accent color")
         case 0xE60012: Text("Red", comment: "Accent color")
@@ -87,7 +88,7 @@ struct AccentColorGroup: View {
         case 0xF5B800: Text("Yellow", comment: "Accent color")
         case 0x18A558: Text("Green", comment: "Accent color")
         case 0x00A6C8: Text("Teal", comment: "Accent color")
-        default: Text("Lavender", comment: "Accent color")
+        default: Text("Blue", comment: "Accent color")
         }
     }
 }

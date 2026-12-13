@@ -137,7 +137,8 @@ extension LibraryModel {
             }
             pendingAdds.insert(CanonicalPath.of(url))
             do {
-                let root = try await scanner.registerRoot(at: url)
+                // A folder above library folders takes them in, with their files' flags and albums (WIN-105).
+                let root = try await scanner.registerRoot(at: url, absorbContained: true)
                 if let top = try await store.folders(rootID: root.id).first?.id {
                     select(folderID: top)
                 }

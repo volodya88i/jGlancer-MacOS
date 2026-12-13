@@ -14,7 +14,38 @@ struct ActionRegistryTests {
         let menu = ActionRegistry.menu(
             for: ActionSelection(fileCount: 1, kinds: [.photo], place: .library), features: phase6, primaryAppKinds: []
         )
-        #expect(ids(menu) == [[.open, .quickPreview, .openWith], [.setFolderIcon], [.getInfo, .revealInFinder, .copyPath, .copy]])
+        #expect(ids(menu) == [
+            [.open, .quickPreview, .convert, .openWith], [.setFolderIcon], [.getInfo, .revealInFinder, .copyPath, .copy, .copyText],
+        ])
+    }
+
+    @Test func exportAudioIsForOneVideoAnywhere() {
+        func availability(_ count: Int, _ kinds: Set<MediaKind>, _ place: ActionSelection.Place) -> ActionAvailability {
+            ActionRegistry.availability(
+                .exportAudio, for: ActionSelection(fileCount: count, kinds: kinds, place: place), features: phase6, primaryAppKinds: []
+            )
+        }
+        #expect(availability(1, [.video], .library) == .enabled)
+        #expect(availability(1, [.video], .viewer) == .enabled)
+        #expect(availability(3, [.video], .album) == .disabled)
+        #expect(availability(1, [.audio], .library) == .hidden)
+        #expect(availability(2, [.video, .photo], .library) == .hidden)
+        let mixed = ActionSelection(fileCount: 5, kinds: [.video, .photo, .audio], place: .viewer)
+        #expect(ActionRegistry.availability(.convert, for: mixed, features: phase6, primaryAppKinds: []) == .enabled)
+    }
+
+    @Test func copyTextIsForOnePhotoAnywhere() {
+        func availability(_ count: Int, _ kinds: Set<MediaKind>, _ place: ActionSelection.Place) -> ActionAvailability {
+            ActionRegistry.availability(
+                .copyText, for: ActionSelection(fileCount: count, kinds: kinds, place: place), features: phase6, primaryAppKinds: []
+            )
+        }
+        #expect(availability(1, [.photo], .library) == .enabled)
+        #expect(availability(1, [.photo], .album) == .enabled)
+        #expect(availability(1, [.photo], .viewer) == .enabled)
+        #expect(availability(2, [.photo], .library) == .hidden)
+        #expect(availability(1, [.video], .library) == .hidden)
+        #expect(ActionRegistry.shortcut(for: .copyText) == ActionShortcut("t", [.command, .shift]))
     }
 
     @Test func editInPrimaryAppNeedsAPrimaryForTheOnlyKind() {
@@ -40,7 +71,7 @@ struct ActionRegistryTests {
         #expect(menu.joined().contains(.copyTo))
         #expect(!menu.joined().contains(.moveTo))
         #expect(!menu.joined().contains(.rename))
-        #expect(menu.first == [.openWith, .editInPrimaryApp])
+        #expect(menu.first == [.convert, .openWith, .editInPrimaryApp])
         #expect(menu.contains([.flag]))
     }
 

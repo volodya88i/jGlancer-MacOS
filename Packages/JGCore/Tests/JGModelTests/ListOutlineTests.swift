@@ -70,4 +70,15 @@ struct ListOutlineTests {
         let old = try JSONDecoder().decode(LibraryViewState.self, from: Data("{\"tileSide\": 200}".utf8))
         #expect(old.viewMode == .grid && old.tileSide == 200)
     }
+
+    @Test func theColumnsAlwaysQuerySubfolders() throws {
+        var state = LibraryViewState()
+        state.includeSubfolders = false
+        #expect(!state.queriesSubfolders)
+        state.viewMode = .columns
+        #expect(state.queriesSubfolders)
+        let saved = try JSONEncoder().encode(state)
+        #expect(try JSONDecoder().decode(LibraryViewState.self, from: saved).viewMode == .columns)
+        #expect(try JSONDecoder().decode(LibraryViewState.self, from: Data(#"{"viewMode":"cards"}"#.utf8)).viewMode == .grid)
+    }
 }

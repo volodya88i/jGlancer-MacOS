@@ -300,6 +300,16 @@ extension ListController: NSTextFieldDelegate {
 final class ListOutlineView: NSOutlineView {
     weak var controller: ListController?
 
+    override func draggingExited(_ sender: (any NSDraggingInfo)?) {
+        controller?.cancelUnfold()
+        super.draggingExited(sender)
+    }
+
+    override func draggingEnded(_ sender: any NSDraggingInfo) {
+        controller?.cancelUnfold()
+        super.draggingEnded(sender)
+    }
+
     override func mouseDown(with event: NSEvent) {
         controller?.model.onInteraction?()
         super.mouseDown(with: event)

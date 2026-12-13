@@ -15,6 +15,7 @@ public enum ShortcutCommand: String, CaseIterable, Codable, CodingKeyRepresentab
     case getInfo
     case revealInFinder
     case copyPath
+    case copyText
     case moveToTrash
     // Flags (D-57)
     case flagAccent
@@ -37,6 +38,7 @@ public enum ShortcutCommand: String, CaseIterable, Codable, CodingKeyRepresentab
     /// View ▸ as Grid, as List (D-125).
     case asGrid
     case asList
+    case asColumns
     /// View ▸ Show Size Map (D-127).
     case toggleSizeMap
     /// View ▸ Show Sidebar (D-128).
@@ -85,6 +87,7 @@ public enum ShortcutCommand: String, CaseIterable, Codable, CodingKeyRepresentab
         // ⌘1 / ⌘2 as in Finder would take the viewer's zoom keys; with ⌃ they are free.
         case .asGrid: ActionShortcut("1", [.command, .control])
         case .asList: ActionShortcut("2", [.command, .control])
+        case .asColumns: ActionShortcut("3", [.command, .control])
         case .toggleSizeMap: ActionShortcut("t", [.command, .option])
         // ⌃⌘S, Finder's, is the split view's here; ⌥ pairs it with the preview's ⌥⌘0 and the size map's ⌥⌘T.
         case .toggleSidebar: ActionShortcut("s", [.command, .option])

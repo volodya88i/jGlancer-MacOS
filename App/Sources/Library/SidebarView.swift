@@ -4,9 +4,9 @@ import JGModel
 import SwiftUI
 
 /// Library folders as a tree (docs/FEATURES.md §1). Custom rows keep the design's look; ↑/↓ move,
-/// ←/→ collapse and expand, like an outline view. Compact, it is the folded sidebar's strip (D-128): the library folders,
-/// the albums and the Trash as icons in the same rows, so unfolding moves the icons to their places and brings the
-/// names in.
+/// ←/→ collapse and expand, like an outline view. Folded, it is the sidebar's strip (D-128): the library folders, the
+/// albums and the Trash as icons in the same rows. The rows follow the fold (`sidebarMorph`): the icons glide, the names
+/// fade, the pinned folders and the subfolders close.
 struct SidebarView: View {
     /// The main pane: roots, trees, albums, pins and changes.
     let model: LibraryModel
@@ -14,8 +14,10 @@ struct SidebarView: View {
     var target: LibraryModel?
     /// The fold button in the top row (D-128): Hide on the docked sidebar, Keep Open on the one over the files.
     var toggleRole = SidebarToggleButton.Role.hide
-    /// The strip: icons only, no subfolders, pins or section names.
-    var compact = false
+    /// Folding toward the strip, or folded: the fold button and the names take no clicks.
+    var isFolded = false
+    /// The pinned folders and the subfolders are there (left out once the strip has settled).
+    var showsOpenRows = true
     @State private var rootToRemove: RootFolder?
     /// The library folder whose icon is being chosen (D-129).
     @State private var iconRoot: RootFolder?
@@ -40,9 +42,8 @@ struct SidebarView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             topRow
-            if !compact {
+            if showsOpenRows {
                 SidebarPins(model: model, target: pane)
-                    .transition(.opacity)
             }
             foldersHeader
             ScrollView {
@@ -51,7 +52,7 @@ struct SidebarView: View {
                         rowView(row)
                             .transition(.opacity)
                     }
-                    SidebarAlbums(model: model, target: pane, compact: compact) { albumID in
+                    SidebarAlbums(model: model, target: pane) { albumID in
                         model.onExportAlbum?(albumID)
                     }
                     .padding(.top, JGSpacing.m)
@@ -59,16 +60,16 @@ struct SidebarView: View {
                 .padding(.horizontal, JGSpacing.xs)
                 .padding(.bottom, JGSpacing.m)
             }
-            .scrollIndicators(compact ? .never : .automatic)
+            .scrollIndicators(isFolded ? .never : .automatic)
             // As wide as what shows: the panel's content is laid out at the unfolded width (D-128), and a scroll view
             // left that wide on the strip would take the pointer over the files beside it.
-            .frame(width: compact ? JGMetrics.sidebarStripWidth : rowWidth + 2 * JGSpacing.xs, alignment: .leading)
+            .sidebarMorphWidth(strip: JGMetrics.sidebarStripWidth, open: rowWidth + 2 * JGSpacing.xs)
             .focusable()
             .focused($isFocused)
             .focusEffectDisabled()
             .onMoveCommand(perform: moveSelection)
             JGHairline()
-            TrashRow(model: model, compact: compact)
+            TrashRow(model: model)
                 .frame(height: JGMetrics.statusBarHeight)
         }
         .background(JGColor.bgPanel)
@@ -106,7 +107,7 @@ struct SidebarView: View {
         var rows: [Row] = []
         func visit(_ node: FolderNode, depth: Int, root: RootFolder?) {
             rows.append(Row(node: node, depth: depth, root: root))
-            if !compact, model.expandedFolders.contains(node.id) {
+            if showsOpenRows, model.expandedFolders.contains(node.id) {
                 for child in node.children ?? [] {
                     visit(child, depth: depth + 1, root: nil)
                 }
@@ -127,7 +128,6 @@ struct SidebarView: View {
             depth: row.depth,
             icon: row.root.flatMap { model.rootIcons[$0.id] },
             isRoot: row.root != nil,
-            compact: compact,
             hasChildren: row.node.children != nil,
             isExpanded: model.expandedFolders.contains(row.id),
             isSelected: pane.state.folderID == row.id && pane.state.albumID == nil,
@@ -255,14 +255,15 @@ extension SidebarView {
     private var topRow: some View {
         VStack(spacing: 0) {
             Color.clear.frame(height: JGMetrics.barHeight)
-            JGHairline().opacity(compact ? 1 : 0)
+            JGHairline()
+                .sidebarFade(.stripOnly)
         }
         .background {
             ZStack {
                 Rectangle().fill(JGColor.bgBase)
                 Color.clear.jgBarBackground(JGColor.bgBase)
             }
-            .opacity(compact ? 1 : 0)
+            .sidebarFade(.stripOnly)
         }
         .contentShape(Rectangle())
         .titleBarDoubleClick()
@@ -270,8 +271,7 @@ extension SidebarView {
             SidebarToggleButton(role: toggleRole) { model.setSidebarCollapsed(toggleRole == .hide) }
                 .frame(height: JGMetrics.barHeight)
                 .padding(.trailing, JGSpacing.xs)
-                .sidebarLabelOpacity(compact)
-                .allowsHitTesting(!compact)
+                .sidebarFade(.labels)
         }
     }
 
@@ -280,7 +280,7 @@ extension SidebarView {
         ZStack(alignment: .leading) {
             SidebarToggleButton(role: .show) { model.setSidebarCollapsed(false) }
                 .frame(width: JGMetrics.sidebarStripWidth)
-                .sidebarStripOpacity(compact)
+                .sidebarFade(.stripOnly)
             HStack {
                 JGSectionHeader(Text("Folders", comment: "Sidebar section label; shown in capitals"))
                 Spacer()
@@ -299,8 +299,7 @@ extension SidebarView {
             }
             .padding(.leading, JGSpacing.m)
             .padding(.trailing, JGSpacing.xs)
-            .sidebarLabelOpacity(compact)
-            .allowsHitTesting(!compact)
+            .sidebarFade(.labels)
         }
         .frame(height: JGMetrics.controlHeightCompact)
     }

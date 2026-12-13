@@ -18,6 +18,8 @@ let package = Package(
         .library(name: "JGActions", targets: ["JGActions"]),
         .library(name: "JGSettings", targets: ["JGSettings"]),
         .library(name: "JGStems", targets: ["JGStems"]),
+        .library(name: "JGConvert", targets: ["JGConvert"]),
+        .library(name: "JGLyrics", targets: ["JGLyrics"]),
         // Developer harness for the store and scanner; not part of the app.
         .executable(name: "jgscan", targets: ["jgscan"]),
     ],
@@ -36,6 +38,8 @@ let package = Package(
         .target(name: "JGSettings", dependencies: ["JGModel"]),
         // Split into Stems: Demucs through Core ML (D-97).
         .target(name: "JGStems"),
+        .target(name: "JGConvert", dependencies: ["JGModel"]),
+        .target(name: "JGLyrics"),
         .executableTarget(name: "jgscan", dependencies: ["JGModel", "JGStore", "JGScanner", "JGThumbs"]),
 
         // Shared helpers for test targets: temporary folders, generated media, polling.
@@ -50,6 +54,8 @@ let package = Package(
         .testTarget(name: "JGActionsTests", dependencies: ["JGActions", "JGModel", "JGStore", "JGScanner", "JGTestSupport", grdb]),
         .testTarget(name: "JGSettingsTests", dependencies: ["JGSettings", "JGModel"]),
         .testTarget(name: "JGStemsTests", dependencies: ["JGStems", "JGTestSupport"]),
+        .testTarget(name: "JGConvertTests", dependencies: ["JGConvert", "JGModel", "JGTestSupport"]),
+        .testTarget(name: "JGLyricsTests", dependencies: ["JGLyrics"]),
     ],
     swiftLanguageModes: [.v6]
 )

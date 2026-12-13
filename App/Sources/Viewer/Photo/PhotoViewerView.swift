@@ -22,6 +22,8 @@ struct PhotoViewerView: View {
     }
 
     @State private var zoomCommand: (command: ZoomCommand, serial: Int)?
+    /// The page arrow under the pointer (-1 or 1).
+    @State private var hoveredPage: Int?
     @State private var hider = IdleHider()
     @State private var filmstripReveal = FilmstripRevealer()
     @State private var pager = SwipePager()
@@ -93,7 +95,7 @@ struct PhotoViewerView: View {
                 FilmstripPanel(source: model, reveal: filmstripReveal)
             }
             .opacity(model.isHUDVisible ? 1 : 0)
-            .animation(reduceMotion ? nil : .easeOut(duration: JGMetrics.fadeDuration), value: model.isHUDVisible)
+            .animation(reduceMotion ? nil : JGMotion.curve(JGMetrics.fadeDuration), value: model.isHUDVisible)
         }
         .ignoresSafeArea()
         .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { pager.width = $0 }
@@ -137,7 +139,8 @@ struct PhotoViewerView: View {
         showHUD()
     }
 
-    /// A round ‹ or › at the side of the photo; hidden at the ends of the folder.
+    /// A round ‹ or › at the side of the photo; hidden at the ends of the folder. A `line.strong` ring
+    /// (`text.tertiary` under the pointer) keeps it visible over the near-black backdrop (0.7.0, WIN-115).
     @ViewBuilder
     private func pageButton(by offset: Int, symbol: String, label: Text) -> some View {
         let target = model.index + offset
@@ -150,9 +153,15 @@ struct PhotoViewerView: View {
                     .foregroundStyle(JGColor.textPrimary)
                     .frame(width: JGMetrics.pageButtonSide, height: JGMetrics.pageButtonSide)
                     .background(.ultraThinMaterial, in: Circle())
+                    .overlay {
+                        Circle().strokeBorder(
+                            hoveredPage == offset ? JGColor.textTertiary : JGColor.lineStrong, lineWidth: JGMetrics.outlineWidth
+                        )
+                    }
                     .contentShape(Circle())
             }
             .buttonStyle(.plain)
+            .onHover { hoveredPage = $0 ? offset : (hoveredPage == offset ? nil : hoveredPage) }
             .help(label)
             .accessibilityLabel(label)
         }

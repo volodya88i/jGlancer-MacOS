@@ -13,9 +13,9 @@ struct ShortcutsSettings: View {
     @State private var note: Text?
 
     var body: some View {
-        group(Text("Files", comment: "Settings → Shortcuts group; shown in capitals"), ShortcutCommand.files)
-        group(Text("Flags", comment: "Settings → Shortcuts group; shown in capitals"), ShortcutCommand.flags)
-        group(Text("Library", comment: "Back button of the viewer; returns to the library"), ShortcutCommand.library)
+        group(1, Text("Files", comment: "Settings → Shortcuts group; shown in capitals"), ShortcutCommand.files)
+        group(2, Text("Flags", comment: "Settings → Shortcuts group; shown in capitals"), ShortcutCommand.flags)
+        group(3, Text("Library", comment: "Back button of the viewer; returns to the library"), ShortcutCommand.library)
         HStack {
             if let note {
                 note.jgTextStyle(.body).foregroundStyle(JGColor.textSecondary)
@@ -36,8 +36,8 @@ struct ShortcutsSettings: View {
         }
     }
 
-    private func group(_ title: Text, _ commands: [ShortcutCommand]) -> some View {
-        SettingsGroup(title: title) {
+    private func group(_ number: Int, _ title: Text, _ commands: [ShortcutCommand]) -> some View {
+        SettingsGroup(number: number, title: title) {
             VStack(spacing: 0) {
                 ForEach(commands, id: \.self) { command in
                     row(command)
@@ -119,14 +119,14 @@ private struct ShortcutRecorder: View {
             }
             .padding(.horizontal, JGSpacing.s)
             .frame(minWidth: JGMetrics.shortcutCapWidth, minHeight: JGMetrics.controlHeightCompact)
-            .background(JGColor.bgRaised, in: JGShape(.small))
+            .background(JGColor.bgRaised, in: JGShape(.medium))
             .overlay {
-                JGShape(.small).strokeBorder(
+                JGShape(.medium).strokeBorder(
                     isRecording ? JGColor.accent : JGColor.lineHair,
                     lineWidth: isRecording ? JGMetrics.selectionEdgeWidth : JGMetrics.outlineWidth
                 )
             }
-            .contentShape(JGShape(.small))
+            .contentShape(JGShape(.medium))
         }
         .buttonStyle(.plain)
         .accessibilityValue(Text(verbatim: shortcut?.displayString ?? ""))
@@ -193,6 +193,7 @@ enum ShortcutNames {
         case .getInfo: String(localized: "Get Info", comment: "Action")
         case .revealInFinder: String(localized: "Reveal in Finder")
         case .copyPath: String(localized: "Copy Path", comment: "Action: copies the file paths as text")
+        case .copyText: String(localized: "Copy Text", comment: "Action: copies the text in the photo")
         case .moveToTrash: String(localized: "Move to Trash", comment: "Action")
         default: libraryString(for: command)
         }
@@ -214,6 +215,7 @@ enum ShortcutNames {
         case .toggleSplitView: String(localized: "Split View", comment: "View menu: two library panes side by side")
         case .asGrid: String(localized: "as Grid", comment: "View menu: thumbnails in a grid")
         case .asList: String(localized: "as List", comment: "View menu: files in a Finder-style list")
+        case .asColumns: String(localized: "as Columns", comment: "View menu: folders and files in Finder-style columns")
         case .toggleSizeMap: String(localized: "Show Size Map", comment: "View menu: the folder's files as rectangles by size")
         case .toggleSidebar: String(localized: "Show Sidebar", comment: "View menu: the folders and albums on the left")
         default: String(localized: "Include Subfolders")

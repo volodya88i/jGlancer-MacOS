@@ -70,12 +70,14 @@ public struct JGChosenAccent: Equatable, Sendable {
 /// text or a thin glyph (`accent.text`) only its lightness moves, by the smallest step that keeps it readable on that
 /// theme's surfaces.
 public enum JGAccent {
-    /// The default accent (D-102): the tokens' own values, a deeper lavender on light themes.
-    public static let defaultColor: UInt32 = 0xA396F4
+    /// The default accent (0.7.0, D-135): the tokens' own blue.
+    public static let defaultColor: UInt32 = 0x2F5BFF
+    /// The default before 0.7.0 (D-102), still offered.
+    public static let lavender: UInt32 = 0xA396F4
 
     /// The colors offered in Settings, the default first.
     public static let presets: [(name: String, color: UInt32)] = [
-        ("Lavender", defaultColor), ("Purple", 0x7A2CFF), ("Pink", 0xFF2E93), ("Red", 0xE60012),
+        ("Blue", defaultColor), ("Lavender", lavender), ("Purple", 0x7A2CFF), ("Pink", 0xFF2E93), ("Red", 0xE60012),
         ("Orange", 0xFF4F1A), ("Yellow", 0xF5B800), ("Green", 0x18A558), ("Teal", 0x00A6C8),
     ]
 

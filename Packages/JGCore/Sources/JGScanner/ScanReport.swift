@@ -10,11 +10,39 @@ public struct ScanReport: Equatable, Sendable {
     public var revived = 0
     public var missing = 0
     public var unchanged = 0
-    /// Directories that could not be listed (permissions, races); their rows were left untouched.
+    /// Directories that could not be listed (no access, races) or recorded (the database refused them); their rows
+    /// were left untouched and the scan went on without them.
     public var unreadableDirectories = 0
+    /// Where the first `unreadableKept` of them are, relative to the root ("" is the root itself).
+    public var unreadable: [String] = []
     public var duration: TimeInterval = 0
 
+    /// How many unreadable places a report names.
+    public static let unreadableKept = 20
+
     public init() {}
+
+    /// A directory the scan had to leave out.
+    mutating func skip(_ relativePath: String) {
+        unreadableDirectories += 1
+        if unreadable.count < Self.unreadableKept {
+            unreadable.append(relativePath)
+        }
+    }
+
+    /// Adds another scan's totals to this one.
+    mutating func merge(_ other: ScanReport) {
+        directories += other.directories
+        added += other.added
+        updated += other.updated
+        moved += other.moved
+        revived += other.revived
+        missing += other.missing
+        unchanged += other.unchanged
+        unreadableDirectories += other.unreadableDirectories
+        unreadable += other.unreadable.prefix(Self.unreadableKept - unreadable.count)
+        duration += other.duration
+    }
 
     /// Whether the scan changed the database.
     public var hasChanges: Bool {
@@ -43,6 +71,9 @@ public struct WatchUpdate: Sendable {
     public let events: [FileSystemEvent]
     public let targets: [RescanTarget]
     public let report: ScanReport
+    /// The full scan a watch starts with (a root just added, or one whose changes could not be caught up), not a
+    /// rescan after changes on disk.
+    public let isInitial: Bool
 }
 
 /// How far a first scan has come: media files and folders found so far (D-85).

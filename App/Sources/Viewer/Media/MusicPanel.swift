@@ -158,7 +158,7 @@ struct MusicPanel: View {
         Button(action: action) {
             Text(verbatim: title)
                 .frame(width: width, height: JGMetrics.controlHeightCompact)
-                .contentShape(JGShape(.small))
+                .contentShape(JGShape(.medium))
         }
         .buttonStyle(MusicStepStyle())
         .help(name)
@@ -203,8 +203,8 @@ private struct MusicStepStyle: ButtonStyle {
         configuration.label
             .jgTextStyle(.body)
             .foregroundStyle(isEnabled ? JGColor.textPrimary : JGColor.textTertiary)
-            .background(JGColor.bgRaised, in: JGShape(.small))
-            .overlay { JGShape(.small).strokeBorder(JGColor.lineStrong, lineWidth: JGMetrics.outlineWidth) }
+            .background(JGColor.bgRaised, in: JGShape(.medium))
+            .overlay { JGShape(.medium).strokeBorder(JGColor.lineStrong, lineWidth: JGMetrics.outlineWidth) }
             .opacity(configuration.isPressed ? JGMetrics.pressedOpacity : 1)
     }
 }

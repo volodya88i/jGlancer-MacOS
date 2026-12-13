@@ -176,7 +176,21 @@ final class ListRowView: NSTableRowView {
         effectiveAppearance.performAsCurrentDrawingAppearance {
             JGColor.accentDim.nsColor.setFill()
             let rect = bounds.insetBy(dx: JGSpacing.xxs, dy: 0)
-            NSBezierPath(roundedRect: rect, xRadius: JGMetrics.radiusSmall, yRadius: JGMetrics.radiusSmall).fill()
+            NSBezierPath(roundedRect: rect, xRadius: JGMetrics.rowRadius, yRadius: JGMetrics.rowRadius).fill()
+        }
+    }
+
+    /// A folder row taking a drop: the sidebar's drop mark (D-110), an accent wash and ring (WIN-085).
+    override func drawDraggingDestinationFeedback(in _: NSRect) {
+        effectiveAppearance.performAsCurrentDrawingAppearance {
+            let edge = JGMetrics.selectionEdgeWidth
+            let rect = bounds.insetBy(dx: JGSpacing.xxs + edge / 2, dy: edge / 2)
+            let path = NSBezierPath(roundedRect: rect, xRadius: JGMetrics.rowRadius, yRadius: JGMetrics.rowRadius)
+            JGColor.accent.nsColor.withAlphaComponent(JGMetrics.dropWashOpacity).setFill()
+            path.fill()
+            JGColor.accent.nsColor.setStroke()
+            path.lineWidth = edge
+            path.stroke()
         }
     }
 }

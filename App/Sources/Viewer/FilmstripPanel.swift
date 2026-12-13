@@ -48,7 +48,7 @@ struct FilmstripPanel<Source: FilmstripSource>: View {
                     strip.transition(.opacity)
                 }
             }
-            .animation(systemReduceMotion || reduceMotionOverride ? nil : .easeOut(duration: JGMetrics.fadeDuration), value: reveal.isShown)
+            .animation(systemReduceMotion || reduceMotionOverride ? nil : JGMotion.curve(JGMetrics.fadeDuration), value: reveal.isShown)
     }
 }
 

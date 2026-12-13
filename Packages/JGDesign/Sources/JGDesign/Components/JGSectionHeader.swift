@@ -5,14 +5,17 @@ import SwiftUI
 /// VoiceOver reads it as a header.
 public struct JGSectionHeader: View {
     private let title: Text
+    private let number: Int?
 
-    /// Creates a header. Pass a localized `Text`; it is uppercased at display time.
-    public init(_ title: Text) {
+    /// Creates a header. Pass a localized `Text`; it is uppercased at display time. With a `number` it reads as a
+    /// numbered kicker, "01 — LOOK" (0.7.0, Windows WIN-111).
+    public init(_ title: Text, number: Int? = nil) {
         self.title = title
+        self.number = number
     }
 
     public var body: some View {
-        title
+        (number.map { Text(verbatim: String(format: "%02d — ", $0)) + title } ?? title)
             .jgTextStyle(.label)
             .foregroundStyle(JGColor.textTertiary)
             .accessibilityAddTraits(.isHeader)

@@ -21,7 +21,9 @@ struct AccentTests {
     }
 
     @Test func whatSitsOnTheAccentReads() {
-        #expect(JGAccent.on(0xA396F4) == 0x000000)
+        #expect(JGAccent.on(JGAccent.lavender) == 0x000000)
+        #expect(JGAccent.on(JGAccent.defaultColor) == 0xFFFFFF)
+        #expect(JGAccent.presets.map(\.color).prefix(2) == [0x2F5BFF, JGAccent.lavender])
         #expect(JGAccent.on(0x7A2CFF) == 0xFFFFFF)
         #expect(JGAccent.presets.first?.color == JGAccent.defaultColor)
         #expect(!JGAccent.presets.contains { $0.color == 0x1F3BFF })
@@ -42,9 +44,10 @@ struct AccentTests {
 
     @Test func tokensHaveTheirBlackValues() {
         #expect(JGColor.bgPanel.black == JGRGB(hex: 0x000000))
-        #expect(JGColor.bgRaised.black == JGRGB(hex: 0x1F1F1F))
+        #expect(JGColor.bgRaised.black == JGRGB(hex: 0x17181D))
         #expect(JGColor.textPrimary.black == nil)
         // Without a theme set, tokens give their own values.
-        #expect(JGColor.bgPopup.ownValue(isDark: true, increasedContrast: false) == JGColor.bgRaised.dark)
+        #expect(JGColor.bgPopup.ownValue(isDark: true, increasedContrast: false) == JGRGB(hex: 0x111318))
+        #expect(JGColor.live.black == JGRGB(hex: 0xFF5C33))
     }
 }

@@ -21,12 +21,12 @@ extension ThumbnailTileView {
 
     func setUpSequenceLayers() {
         for card in stackLayers {
-            card.cornerRadius = JGMetrics.radiusSmall
+            card.cornerRadius = JGMetrics.radiusMedium
             card.cornerCurve = .continuous
             card.borderWidth = JGMetrics.outlineWidth
             card.isHidden = true
         }
-        sequenceBadge.cornerRadius = JGMetrics.radiusSmall / 2
+        sequenceBadge.cornerRadius = JGMetrics.radiusSmall
         sequenceBadge.isHidden = true
         sequenceGlyph.contentsGravity = .center
         sequenceArrow.contentsGravity = .center

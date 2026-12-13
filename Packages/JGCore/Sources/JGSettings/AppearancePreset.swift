@@ -32,6 +32,7 @@ public enum AppearancePreset: String, Codable, CaseIterable, Sendable {
     public func apply(to settings: inout AppSettings) {
         let isBeauty = self == .beauty
         settings.coverBackdrop = isBeauty
+        settings.liveBackdrop = isBeauty
         settings.filmstripReveal = isBeauty ? .automatic : .button
         settings.swipeAnimation = isBeauty
         settings.animatesGrid = isBeauty

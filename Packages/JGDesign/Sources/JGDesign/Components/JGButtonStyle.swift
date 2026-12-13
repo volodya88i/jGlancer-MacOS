@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Buttons of the design system (docs/DESIGN.md §6–7): normal-case 13 pt medium, radius medium.
+/// Buttons of the design system (docs/DESIGN.md §6–7): normal-case 13 pt medium (primary semibold), radius medium.
 public struct JGButtonStyle: ButtonStyle {
     /// Visual weight.
     public enum Kind: Sendable {
@@ -15,27 +15,57 @@ public struct JGButtonStyle: ButtonStyle {
     }
 
     private let kind: Kind
-    @Environment(\.isEnabled) private var isEnabled
 
     public init(_ kind: Kind) {
         self.kind = kind
     }
 
     public func makeBody(configuration: Configuration) -> some View {
+        JGButtonBody(kind: kind, configuration: configuration)
+    }
+}
+
+/// A button's look in its states (0.7.0, Windows WIN-111): under the pointer a secondary button fills with `bg.raised`
+/// and its outline lightens to `text.tertiary`; a primary one dims to 88 % and lifts 1 pt. Pressed: 75 %.
+private struct JGButtonBody: View {
+    let kind: JGButtonStyle.Kind
+    let configuration: ButtonStyleConfiguration
+    @Environment(\.isEnabled) private var isEnabled
+    @Environment(\.accessibilityReduceMotion) private var systemReduceMotion
+    @Environment(\.jgReducesMotion) private var appReducesMotion
+    @State private var isHovered = false
+
+    var body: some View {
+        let hover = isHovered && isEnabled
         configuration.label
             .jgTextStyle(.button)
+            .fontWeight(kind == .primary ? .semibold : nil)
             .lineLimit(1)
             .foregroundStyle(isEnabled ? foreground : JGColor.textTertiary)
             .padding(.horizontal, kind == .tertiary ? JGSpacing.xs : JGSpacing.m)
             .frame(minHeight: JGMetrics.controlHeight)
-            .background(kind == .primary ? JGColor.textPrimary : JGColor.bgPanel, in: JGShape(.small))
+            .background(background(hover: hover), in: JGShape(.medium))
             .overlay {
                 if kind == .secondary || kind == .destructive {
-                    JGShape(.small).strokeBorder(JGColor.lineStrong, lineWidth: JGMetrics.outlineWidth)
+                    JGShape(.medium).strokeBorder(hover ? JGColor.textTertiary : JGColor.lineStrong, lineWidth: JGMetrics.outlineWidth)
                 }
             }
-            .opacity(configuration.isPressed ? JGMetrics.pressedOpacity : 1)
-            .contentShape(JGShape(.small))
+            .opacity(configuration.isPressed ? JGMetrics.pressedOpacity : kind == .primary && hover ? JGMetrics.primaryHoverOpacity : 1)
+            .offset(y: kind == .primary && hover && !configuration.isPressed ? -JGMetrics.outlineWidth : 0)
+            .contentShape(JGShape(.medium))
+            .onHover { isHovered = $0 }
+            .animation(
+                systemReduceMotion || appReducesMotion || JGMotion.isReducedByApp ? nil : JGMotion.curve(JGMotion.hoverDuration),
+                value: hover
+            )
+    }
+
+    private func background(hover: Bool) -> JGColorToken {
+        switch kind {
+        case .primary: JGColor.textPrimary
+        case .secondary, .destructive: hover ? JGColor.bgRaised : JGColor.bgPanel
+        case .tertiary: JGColor.bgPanel
+        }
     }
 
     private var foreground: JGColorToken {

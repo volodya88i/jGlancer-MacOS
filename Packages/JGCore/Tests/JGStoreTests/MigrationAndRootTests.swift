@@ -17,11 +17,12 @@ struct MigrationAndRootTests {
             "v5-no-typescript",
             "v6-cloud-only",
             "v7-root-icons",
+            "v8-lyrics",
         ])
         let tables = try await first.writer.read { db in
             try String.fetchAll(db, sql: "SELECT name FROM sqlite_master WHERE type = 'table' ORDER BY name")
         }
-        #expect(Set(tables).isSuperset(of: ["root_folder", "folder", "asset"]))
+        #expect(Set(tables).isSuperset(of: ["root_folder", "folder", "asset", "lyrics"]))
         let second = try LibraryStore.open(at: url)
         #expect(try await second.appliedMigrations() == [
             "v1-library",
@@ -31,6 +32,7 @@ struct MigrationAndRootTests {
             "v5-no-typescript",
             "v6-cloud-only",
             "v7-root-icons",
+            "v8-lyrics",
         ])
         let mode = try await second.writer.read { db in try String.fetchOne(db, sql: "PRAGMA journal_mode") }
         #expect(mode == "wal")
@@ -51,6 +53,38 @@ struct MigrationAndRootTests {
         }
         _ = try await store.addRoot(path: "/Volumes/Media/Photos 2")
         #expect(try await store.roots().count == 2)
+    }
+
+    @Test func aFolderAboveLibraryFoldersTakesThemInWithTheirFiles() async throws {
+        let store = try LibraryStore.inMemory()
+        let photos = try await store.addRoot(path: "/Volumes/Media/Photos")
+        let clips = try await store.addRoot(path: "/Volumes/Media/Work/Clips")
+        let other = try await store.addRoot(path: "/Volumes/Other")
+        try await store.scan(photos.id, files: [file("a.jpg")], subdirectories: ["2024"])
+        try await store.scan(photos.id, "2024", files: [file("b.jpg")])
+        try await store.scan(clips.id, files: [file("c.mov", kind: .video)])
+        try await store.setRootIcon(.emoji("🎞"), for: clips.id)
+        let before = try await store.idsByName()
+        _ = try await store.setFlag(.red, assetIDs: [before["b.jpg"] ?? 0])
+
+        let media = try await store.addRoot(path: "/Volumes/Media", absorbContained: true)
+
+        #expect(try await store.roots().map(\.path) == ["/Volumes/Other", "/Volumes/Media"])
+        #expect(try await store.idsByName() == before)
+        let folders = try await store.folders(rootID: media.id)
+        #expect(folders.map(\.relativePath).sorted() == ["", "Photos", "Photos/2024", "Work", "Work/Clips"])
+        let byPath = Dictionary(uniqueKeysWithValues: folders.map { ($0.relativePath, $0) })
+        #expect(byPath["Work/Clips"]?.name == "Clips")
+        #expect(byPath["Work/Clips"]?.parentID == byPath["Work"]?.id)
+        #expect(byPath["Photos"]?.parentID == byPath[""]?.id)
+        #expect(byPath["Photos/2024"]?.parentID == byPath["Photos"]?.id)
+        #expect(try await store.assets(ids: [before["b.jpg"] ?? 0]).first?.flag == .red)
+        #expect(try await store.rootIcons()[clips.id] == nil)
+        #expect(try await store.folders(rootID: other.id).count == 1)
+        // Without the permission it is still refused.
+        await #expect(throws: StoreError.rootOverlapsExisting(path: "/Volumes", existing: "/Volumes/Other")) {
+            try await store.addRoot(path: "/Volumes")
+        }
     }
 
     @Test func removingARootRemovesItsRowsOnly() async throws {

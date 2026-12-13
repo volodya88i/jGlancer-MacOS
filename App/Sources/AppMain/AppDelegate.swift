@@ -36,11 +36,49 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             appModel.launchedWithFiles = true
             Task { await appModel.open([URL(fileURLWithPath: path)]) }
         }
+        // Files opened from now on come to `openDocuments` first.
+        NSAppleEventManager.shared().setEventHandler(
+            self, andSelector: #selector(openDocuments(_:withReplyEvent:)),
+            forEventClass: AEEventClass(kCoreEventClass), andEventID: AEEventID(kAEOpenDocuments)
+        )
+    }
+
+    /// Finder's (the Dock's, Open With's) open-documents event, in place of AppKit's and SwiftUI's handling (MAC-058).
+    /// With the main window there, the files open in it. SwiftUI's own handling closes that window to open it again for
+    /// the event: a viewer opened on its own quit with it, and the whole app stopped what was playing. Without the main
+    /// window (closed, or not made yet at launch) SwiftUI's handling runs as before and opens it.
+    @objc private func openDocuments(_ event: NSAppleEventDescriptor, withReplyEvent _: NSAppleEventDescriptor) {
+        let urls = Self.fileURLs(in: event)
+        guard !urls.isEmpty else { return }
+        guard let window = MainWindow.window, window.isVisible || window.isMiniaturized else {
+            if let swiftUI = NSApp.delegate, swiftUI !== self,
+               swiftUI.responds(to: #selector(NSApplicationDelegate.application(_:open:)))
+            {
+                swiftUI.application?(NSApp, open: urls)
+            } else {
+                application(NSApp, open: urls)
+            }
+            return
+        }
+        if window.isMiniaturized {
+            window.deminiaturize(nil)
+        }
+        NSApp.activate()
+        window.makeKeyAndOrderFront(nil)
+        application(NSApp, open: urls)
+    }
+
+    /// The files an open-documents event names: a list of file URLs, or one.
+    private static func fileURLs(in event: NSAppleEventDescriptor) -> [URL] {
+        guard let files = event.paramDescriptor(forKeyword: keyDirectObject) else { return [] }
+        guard files.numberOfItems > 0 else { return files.fileURLValue.map { [$0] } ?? [] }
+        return (1 ... files.numberOfItems).compactMap { files.atIndex($0)?.fileURLValue }
     }
 
     func applicationDidFinishLaunching(_ notification: Notification) {
-        // False when LaunchServices started the app to open (or print) files.
-        if notification.userInfo?[NSApplication.launchIsDefaultUserInfoKey] as? Bool == false {
+        // False when LaunchServices started the app to open (or print) files. Developer launches (`open -n -a … --args
+        // -JG…`) are sometimes called "not default" too: they say themselves whether they open files.
+        if notification.userInfo?[NSApplication.launchIsDefaultUserInfoKey] as? Bool == false, !DeveloperHooks.isActive {
             appModel.launchedWithFiles = true
         }
         didFinishLaunching = true
@@ -55,5 +93,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     @objc func quickPreview(_ pasteboard: NSPasteboard, userData _: String?, error _: AutoreleasingUnsafeMutablePointer<NSString>?) {
         let urls = pasteboard.readObjects(forClasses: [NSURL.self], options: [.urlReadingFileURLsOnly: true]) as? [URL] ?? []
         Task { await appModel.quickPreviewFromFinder(urls) }
+    }
+
+    /// Finder ▸ Services ▸ "Convert with …": the Convert window for the selected files (WIN-091).
+    @objc func convertFiles(_ pasteboard: NSPasteboard, userData _: String?, error _: AutoreleasingUnsafeMutablePointer<NSString>?) {
+        let urls = pasteboard.readObjects(forClasses: [NSURL.self], options: [.urlReadingFileURLsOnly: true]) as? [URL] ?? []
+        Task { await appModel.convertFromFinder(urls) }
     }
 }

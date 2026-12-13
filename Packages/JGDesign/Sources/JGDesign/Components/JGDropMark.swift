@@ -14,7 +14,7 @@ struct JGDropMark<Outline: InsettableShape>: ViewModifier {
                 shape.strokeBorder(JGColor.accent, lineWidth: JGMetrics.selectionEdgeWidth)
             }
             .opacity(isOn ? 1 : 0)
-            .animation(reduceMotion ? nil : .easeOut(duration: JGMetrics.dropMarkFadeDuration), value: isOn)
+            .animation(reduceMotion ? nil : JGMotion.curve(JGMetrics.dropMarkFadeDuration), value: isOn)
             .allowsHitTesting(false)
         }
     }

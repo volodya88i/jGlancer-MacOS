@@ -143,6 +143,23 @@ enum LibrarySchema {
             );
             """)
         }
+        migrator.registerMigration("v8-lyrics") { db in
+            // lrclib.net's answers for songs (MAC-073, D-133): per version of the file (size and modification time),
+            // the text found, or a miss with the query asked and when.
+            try db.execute(sql: """
+            CREATE TABLE lyrics (
+              path TEXT PRIMARY KEY,
+              size INTEGER NOT NULL,
+              modified INTEGER NOT NULL,
+              found INTEGER NOT NULL,
+              instrumental INTEGER NOT NULL DEFAULT 0,
+              synced TEXT,
+              plain TEXT,
+              asked_at INTEGER NOT NULL,
+              query TEXT
+            );
+            """)
+        }
         return migrator
     }
 }

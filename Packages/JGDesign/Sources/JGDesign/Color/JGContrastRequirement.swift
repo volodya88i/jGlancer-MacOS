@@ -60,6 +60,8 @@ public enum JGContrastRequirements {
         // The accent itself is exactly the color chosen (D-98, D-105); accent.text carries the obligation.
         add(JGColor.accentText, on: surfaces + [JGColor.bgMedia], .graphic)
         add(JGColor.accentOn, on: [JGColor.accent], .text)
+        // What plays now: the playhead and marks over every surface and behind media.
+        add(JGColor.live, on: surfaces + [JGColor.bgMedia, JGColor.bgPopup], .graphic)
         // Players: artist and album under the title, unplayed waveform.
         add(JGColor.textSecondary, on: [JGColor.bgMedia], .text)
         add(JGColor.textTertiary, on: [JGColor.bgMedia], .graphic)

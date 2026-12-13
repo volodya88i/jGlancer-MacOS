@@ -264,7 +264,7 @@ final class MediaSurfaceView: NSView {
 
     private static let characterCommands: [String: MediaCommand] = [
         " ": .togglePlay, ",": .step(-1), ".": .step(1), "[": .speed(-1), "]": .speed(1), "\\": .resetSpeed,
-        "s": .toggleSegment, "m": .toggleMute, "p": .saveFrame, "P": .copyFrame,
+        "s": .toggleSegment, "m": .toggleMute, "p": .saveFrame, "P": .copyFrame, "l": .toggleLyrics,
     ]
 }
 

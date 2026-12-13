@@ -50,7 +50,14 @@ public struct LibraryViewState: Codable, Equatable, Sendable {
     }
 
     public enum ViewMode: String, Codable, CaseIterable, Sendable {
-        case grid, list
+        /// Finder's column view (WIN-106).
+        case grid, list, columns
+    }
+
+    /// Whether a folder is queried with its subfolders: as set, and always while the columns show (their columns are
+    /// the subfolders).
+    public var queriesSubfolders: Bool {
+        includeSubfolders || viewMode == .columns
     }
 
     /// The top bar's star: only flagged files, or one flag.

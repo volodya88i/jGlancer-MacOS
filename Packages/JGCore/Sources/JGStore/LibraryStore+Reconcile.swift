@@ -8,6 +8,12 @@ public extension LibraryStore {
     func applyDirectoryScan(_ scan: DirectoryScan, probe: some FileProbe) async throws -> DirectoryScanResult {
         try await writer.write { db in try Self.reconcile(db, scan: scan, probe: probe) }
     }
+
+    /// Applies several listings in one transaction, in their order (a folder before its subfolders), so a tree of many
+    /// small folders is not one transaction per folder (WIN-103). All or nothing: if one fails, none is recorded.
+    func applyDirectoryScans(_ scans: [DirectoryScan], probe: some FileProbe) async throws -> [DirectoryScanResult] {
+        try await writer.write { db in try scans.map { try Self.reconcile(db, scan: $0, probe: probe) } }
+    }
 }
 
 extension LibraryStore {
@@ -18,7 +24,11 @@ extension LibraryStore {
             throw StoreError.rootNotFound(id: scan.rootID)
         }
         var result = DirectoryScanResult(folderID: folderID)
-        let existing = try AssetRecord.filter(Column("folder_id") == folderID).fetchAll(db)
+        // The queries run once per folder use cached statements: a tree of many small folders otherwise spends much of
+        // its scan compiling the same SQL again (WIN-103).
+        let existing = try AssetRecord.fetchAll(
+            db.cachedStatement(sql: "SELECT * FROM asset WHERE folder_id = ?"), arguments: [folderID]
+        )
         // Vanished files become tombstones first, so a rename inside this folder can match them below.
         try tombstoneVanished(db, existing: existing, scan: scan, now: now, result: &result)
         let newFiles = try refreshKnown(db, existing: existing, scan: scan, now: now, result: &result)
@@ -140,9 +150,10 @@ extension LibraryStore {
         _ db: Database, scan: DirectoryScan, folderID: Int64, now: Int64, result: inout DirectoryScanResult
     ) throws {
         let present = Set(scan.subdirectories)
-        let children = try FolderRecord
-            .filter(Column("parent_id") == folderID && Column("state") == AssetState.present.rawValue)
-            .fetchAll(db)
+        let children = try FolderRecord.fetchAll(
+            db.cachedStatement(sql: "SELECT * FROM folder WHERE parent_id = ? AND state = ?"),
+            arguments: [folderID, AssetState.present.rawValue]
+        )
         for child in children where !present.contains(child.name) {
             result.missing += try markSubtreeMissing(db, rootID: scan.rootID, relativePath: child.relPath, now: now)
             result.removedSubfolders += 1
@@ -177,13 +188,16 @@ extension LibraryStore {
         """
         for chunk in inodes.chunked(into: 500) {
             let marks = databaseQuestionMarks(count: chunk.count)
-            rows += try Row.fetchAll(db, sql: "\(select) WHERE asset.inode IN (\(marks))", arguments: StatementArguments(chunk))
+            rows += try Row.fetchAll(
+                db.cachedStatement(sql: "\(select) WHERE asset.inode IN (\(marks))"), arguments: StatementArguments(chunk)
+            )
         }
         for chunk in sizes.chunked(into: 500) {
             let marks = databaseQuestionMarks(count: chunk.count)
             rows += try Row.fetchAll(
-                db,
-                sql: "\(select) WHERE asset.state = 1 AND asset.quick_hash IS NOT NULL AND asset.size IN (\(marks))",
+                db.cachedStatement(
+                    sql: "\(select) WHERE asset.state = 1 AND asset.quick_hash IS NOT NULL AND asset.size IN (\(marks))"
+                ),
                 arguments: StatementArguments(chunk)
             )
         }
@@ -208,10 +222,9 @@ extension LibraryStore {
 
     /// The folder row for `relativePath`, created (with its parents) or revived as needed.
     static func ensureFolder(_ db: Database, rootID: Int64, relativePath: String) throws -> FolderRecord {
-        if var existing = try FolderRecord
-            .filter(Column("root_id") == rootID && Column("rel_path") == relativePath)
-            .fetchOne(db)
-        {
+        if var existing = try FolderRecord.fetchOne(
+            db.cachedStatement(sql: "SELECT * FROM folder WHERE root_id = ? AND rel_path = ?"), arguments: [rootID, relativePath]
+        ) {
             if existing.state != AssetState.present.rawValue {
                 existing.state = AssetState.present.rawValue
                 try existing.update(db)

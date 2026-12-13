@@ -63,7 +63,7 @@ struct FilmstripView<Source: FilmstripSource>: View {
                     proxy.scrollTo(current, anchor: .center)
                     wheel.center = current
                     wheel.scroll = { index in
-                        withAnimation(reduceMotion ? nil : .easeOut(duration: JGMetrics.fadeDuration)) {
+                        withAnimation(reduceMotion ? nil : JGMotion.curve(JGMetrics.fadeDuration)) {
                             proxy.scrollTo(index, anchor: .center)
                         }
                     }
@@ -72,7 +72,7 @@ struct FilmstripView<Source: FilmstripSource>: View {
                 .onDisappear { wheel.stop() }
                 .onChange(of: current) {
                     wheel.center = current
-                    withAnimation(reduceMotion ? nil : .easeOut(duration: JGMetrics.fadeDuration)) {
+                    withAnimation(reduceMotion ? nil : JGMotion.curve(JGMetrics.fadeDuration)) {
                         proxy.scrollTo(current, anchor: .center)
                     }
                 }

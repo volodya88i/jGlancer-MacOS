@@ -37,7 +37,11 @@ final class GridController: NSObject, NSCollectionViewDataSource {
     /// Priority changes not yet sent to the thumbnail service, and the task sending them.
     var pendingPriorities: [Int64: (ThumbnailRequest, ThumbnailPriority)] = [:]
     var priorityFlush: Task<Void, Never>?
+    /// The video tile under the pointer, scrubbed after a rest (`GridController+Scrub`, WIN-093).
+    var tileScrub: TileScrubSession?
     private var lastRefsVersion = -1
+    /// The folder or album the last wave came in for (`shownKey`).
+    var lastWaveKey: [Int64?]?
     private var lastRowsVersion = 0
     private var lastRenameSerial = 0
     /// The name being edited in place.
@@ -120,6 +124,7 @@ final class GridController: NSObject, NSCollectionViewDataSource {
             cancelAllThumbnails()
             collectionView.reloadData()
             restoreFocusIfNeeded()
+            waveIfShownChanged()
         } else if bucketChanged {
             cancelAllThumbnails()
             reconfigureVisibleItems()
@@ -186,7 +191,14 @@ final class GridController: NSObject, NSCollectionViewDataSource {
     private func configure(_ item: ThumbnailItem, at index: Int) {
         guard index < model.refs.count, let tile = item.tile else { return }
         let ref = model.refs[index]
+        if tileScrub?.item === item, tileScrub?.assetID != ref.id {
+            endTileScrub()
+        }
         item.assetID = ref.id
+        tile.onPointer = { [weak self, weak item] fraction in
+            guard let self, let item else { return }
+            tilePointer(item, at: fraction)
+        }
         let asset = rows[ref.id]
         tile.content = ThumbnailTileView.Content(
             name: asset?.name,
@@ -224,9 +236,11 @@ final class GridController: NSObject, NSCollectionViewDataSource {
         }
     }
 
-    func refreshSelection() {
+    /// The visible tiles show the selection; `fading` for a change made with the mouse (WIN-128).
+    func refreshSelection(fading: Bool = false) {
+        let fades = fading && !JGMotion.isReduced
         for case let item as ThumbnailItem in collectionView.visibleItems() where item.assetID != nil {
-            item.tile?.isSelected = item.assetID.map(model.selection.contains) ?? false
+            item.tile?.setSelected(item.assetID.map(model.selection.contains) ?? false, fading: fades)
         }
     }
 

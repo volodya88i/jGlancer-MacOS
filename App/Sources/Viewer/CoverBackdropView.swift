@@ -60,7 +60,7 @@ struct CoverBackdropView: View {
             .clipped()
             .allowsHitTesting(false)
             .accessibilityHidden(true)
-            .animation(fades ? .easeInOut(duration: JGMetrics.backdropCrossfade) : nil, value: current.map(ObjectIdentifier.init))
+            .animation(fades ? JGMotion.curve(JGMetrics.backdropCrossfade) : nil, value: current.map(ObjectIdentifier.init))
             .task(id: isOn ? coverID : nil) { await render(cover) }
             .task(id: isOn ? incoming.map(ObjectIdentifier.init) : nil) { await render(incoming) }
             .onChange(of: current.map(ObjectIdentifier.init), initial: true) { shown = current }

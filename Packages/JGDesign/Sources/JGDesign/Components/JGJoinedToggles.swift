@@ -44,8 +44,8 @@ public struct JGJoinedToggles: View {
                     .font(.system(size: JGTextStyle.body.size, weight: .medium))
                     .foregroundStyle(item.isOn ? JGColor.bgBase : isHovered ? JGColor.textPrimary : JGColor.textSecondary)
                     .frame(width: JGMetrics.controlHeightCompact, height: JGMetrics.controlHeightCompact)
-                    .background(item.isOn ? AnyShapeStyle(JGColor.textPrimary) : AnyShapeStyle(.clear), in: JGShape(.small))
-                    .contentShape(JGShape(.small))
+                    .background(item.isOn ? AnyShapeStyle(JGColor.textPrimary) : AnyShapeStyle(.clear), in: JGShape(.medium))
+                    .contentShape(JGShape(.medium))
             }
             .buttonStyle(.plain)
             .onHover { isHovered = $0 }
